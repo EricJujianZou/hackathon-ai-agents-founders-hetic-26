@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    // Every test file gets an in-memory SQLite database and the default provider.
+    setupFiles: ["tests/server/setup.ts"],
     exclude: ["e2e/**", "node_modules/**"],
   },
 });

@@ -1,10 +1,15 @@
-// STUB: returns the ARCH.md contract example. The backend builder replaces it.
-import { runFinalizing, stubJson } from "../../../_stub/runs";
+// POST /api/runs/:id/finalize: refused with 409 until every assumption is approved;
+// then the model writes the investor questions and the server builds the slide.
+import { handle, json, readJson } from "@/lib/server/http";
+import { finalizeRun } from "@/lib/server/workflow";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// POST /api/runs/:id/finalize: build the slide once every assumption is approved.
-export async function POST(): Promise<Response> {
-  return stubJson(runFinalizing, 202);
+export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }): Promise<Response> {
+  return handle(async () => {
+    const { id } = await ctx.params;
+    await readJson(req); // the body is {}; a body that is not JSON still gets a 400
+    return json(finalizeRun(id), 202);
+  });
 }
