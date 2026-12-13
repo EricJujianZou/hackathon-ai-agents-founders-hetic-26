@@ -95,7 +95,10 @@ describe("Pick activity screen", () => {
     mockFetch(() => ({ status: 200, body: keywordRun }));
     render(createElement(RunView, { id: "r7k2m9x4qa", repoUrl: null }));
 
-    expect(await screen.findByTestId("keyword-fallback")).toBeTruthy();
+    const line = await screen.findByTestId("keyword-fallback");
     expect(screen.getByTestId("candidate-M711").textContent).not.toContain("Matched by keyword");
+    // DESIGN.md Error states: the line sits under the rows it explains.
+    const lastRow = screen.getByTestId(`candidate-${keywordRun.candidates.at(-1)!.code}`);
+    expect(lastRow.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
