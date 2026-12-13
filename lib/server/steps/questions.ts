@@ -6,7 +6,16 @@ import type { Assumption, Counts, InvestorQuestion, Market } from "@/lib/types";
 import { type AttemptRecord, type StepContext, inventedNumber, numberSet, promptText, runChecked } from "../attempts";
 import type { ChatMessage } from "../llm";
 import { formatInt } from "../market";
-import { NUMBER_RULE, PERCENT_RULE, countsBlock, describeRow } from "./shared";
+import { NUMBER_RULE, PERCENT_RULE, countsBlock, describeRow, wholeSentences } from "./shared";
+
+const TEXT_MAX = 300;
+
+/** Question and why as the founder sees them: whole sentences only (see wholeSentences). */
+function fitQuestion(q: { question: string; why: string }) {
+  const question = wholeSentences(q.question, TEXT_MAX, "?");
+  const why = wholeSentences(q.why, TEXT_MAX);
+  return { question: question.text, why: why.text, whyCut: why.cut };
+}
 
 export interface QuestionsResult {
   questions: InvestorQuestion[];
@@ -60,7 +69,9 @@ export async function questions(
   const schema = z.strictObject({
     questions: z
       // maxLength caps the strings in Ollama's grammar (see rowFields in shared.ts).
-      .array(z.strictObject({ question: z.string().max(300), target: z.enum(TARGETS), why: z.string().max(300) }))
+      .array(
+        z.strictObject({ question: z.string().max(TEXT_MAX), target: z.enum(TARGETS), why: z.string().max(TEXT_MAX) }),
+      )
       .length(3),
   });
   const messages = questionsMessages(input.counts, input.assumptions, input.market);
@@ -75,14 +86,16 @@ export async function questions(
     schemaName: "investor_questions",
     check: (out) => {
       for (const [i, q] of out.questions.entries()) {
-        const question = q.question.trim();
+        const fitted = fitQuestion(q);
+        const question = fitted.question;
         if (!question.endsWith("?")) return `questions.${i}.question must end with "?"`;
-        if (question.length > 300) return `questions.${i}.question is longer than 300 characters`;
-        const why = q.why.trim();
+        if (question.length > TEXT_MAX) return `questions.${i}.question is longer than 300 characters`;
+        if (fitted.whyCut) return `questions.${i}.why was cut at ${TEXT_MAX} characters`;
+        const why = fitted.why;
         if (!why) return `questions.${i}.why is empty`;
-        if (why.length > 300) return `questions.${i}.why is longer than 300 characters`;
+        if (why.length > TEXT_MAX) return `questions.${i}.why is longer than 300 characters`;
         for (const field of ["question", "why"] as const) {
-          const n = inventedNumber(q[field], allowed);
+          const n = inventedNumber(fitted[field], allowed);
           if (n !== null) return `questions.${i}.${field} has the number ${n}, which is not in the input`;
         }
       }
@@ -95,7 +108,10 @@ export async function questions(
 
   if (!value) return { questions: [], missing: true, records };
   return {
-    questions: value.questions.map((q) => ({ question: q.question.trim(), target: q.target, why: q.why.trim() })),
+    questions: value.questions.map((q) => {
+      const fitted = fitQuestion(q);
+      return { question: fitted.question, target: q.target, why: fitted.why };
+    }),
     missing: false,
     records,
   };

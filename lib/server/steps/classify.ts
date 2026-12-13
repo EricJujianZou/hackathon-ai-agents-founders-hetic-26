@@ -4,7 +4,9 @@ import { z } from "zod";
 import type { ActivityCandidate, NaceGroup } from "@/lib/types";
 import { type AttemptRecord, type StepContext, inventedNumber, numberSet, promptText, runChecked } from "../attempts";
 import type { ChatMessage } from "../llm";
-import { NUMBER_RULE } from "./shared";
+import { NUMBER_RULE, wholeSentences } from "./shared";
+
+const PICK_REASON_MAX = 200;
 
 export const KEYWORD_REASON = "Matched by keyword; the model did not answer";
 
@@ -55,7 +57,7 @@ export async function classify(
   const codes = shortlist.map((g) => g.code) as [string, ...string[]];
   const schema = z.strictObject({
     // maxLength caps the string in Ollama's grammar (see rowFields in shared.ts).
-    picks: z.array(z.strictObject({ code: z.enum(codes), reason: z.string().max(200) })).length(3),
+    picks: z.array(z.strictObject({ code: z.enum(codes), reason: z.string().max(PICK_REASON_MAX) })).length(3),
   });
   const messages = classifyMessages(input.description, shortlist);
   const allowed = numberSet(promptText(messages));
@@ -73,9 +75,11 @@ export async function classify(
         if (!byCode.has(p.code)) return `picks.${i}.code ${p.code} is not in the shortlist`;
         if (seen.has(p.code)) return `picks.${i}.code ${p.code} is picked twice`;
         seen.add(p.code);
-        const len = p.reason.trim().length;
-        if (len < 10 || len > 200) return `picks.${i}.reason must be 10 to 200 characters`;
-        const n = inventedNumber(p.reason, allowed);
+        const reason = wholeSentences(p.reason, PICK_REASON_MAX);
+        if (reason.cut) return `picks.${i}.reason was cut at ${PICK_REASON_MAX} characters`;
+        const len = reason.text.length;
+        if (len < 10 || len > PICK_REASON_MAX) return `picks.${i}.reason must be 10 to 200 characters`;
+        const n = inventedNumber(reason.text, allowed);
         if (n !== null) return `picks.${i}.reason has the number ${n}, which is not in the input`;
       }
       return null;
@@ -87,7 +91,7 @@ export async function classify(
     candidates: value.picks.map((p, i) => ({
       ...byCode.get(p.code)!,
       rank: (i + 1) as 1 | 2 | 3,
-      reason: p.reason.trim(),
+      reason: wholeSentences(p.reason, PICK_REASON_MAX).text,
     })),
     origin: "agent",
     records,

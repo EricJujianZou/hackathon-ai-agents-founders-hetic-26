@@ -64,6 +64,25 @@ export function describeRow(a: Assumption): string {
 export const REASON_MAX = 240;
 export const CHALLENGE_MAX = 240;
 
+/**
+ * A string the grammar closed at its maxLength ends mid-sentence. This keeps
+ * only the whole sentences of such a string, so the founder never reads a cut
+ * one. `ends` are the marks that close a sentence ("?" for questions).
+ * `cut` is true when the string reached the limit and has no whole sentence,
+ * which the checks treat as a failed answer. A string under the limit is only
+ * trimmed.
+ */
+export function wholeSentences(text: string, max: number, ends = ".!?"): { text: string; cut: boolean } {
+  const t = text.trim();
+  if (text.length < max) return { text: t, cut: false };
+  for (let i = t.length - 1; i > 0; i--) {
+    if (ends.includes(t[i]) && (i === t.length - 1 || /\s/.test(t[i + 1]))) {
+      return { text: t.slice(0, i + 1), cut: false };
+    }
+  }
+  return { text: t, cut: true };
+}
+
 export const rowFields = {
   low: z.number(),
   base: z.number(),
@@ -90,20 +109,30 @@ export function checkRow(row: RowValues, key: AssumptionKey, allowed: Set<number
     const max = key === "capture_share" ? 50 : 100;
     if (row.low <= 0 || row.high > max) return `${path}: ${key} must be above 0 and at most ${max}`;
   }
-  const reason = row.reason.trim();
+  const fitted = rowTexts(row);
+  if (fitted.reasonCut) return `${path}.reason was cut at ${REASON_MAX} characters`;
+  const reason = fitted.reason;
   if (!reason) return `${path}.reason is empty`;
   if (reason.length > REASON_MAX) return `${path}.reason is longer than ${REASON_MAX} characters`;
-  if (!row.challenge.trim().endsWith("?")) return `${path}.challenge must be a question ending with "?"`;
+  if (!fitted.challenge.endsWith("?")) return `${path}.challenge must be a question ending with "?"`;
   const own = new Set([...allowed, row.low, row.base, row.high]);
   for (const field of ["reason", "challenge"] as const) {
-    const n = inventedNumber(row[field], own);
+    const n = inventedNumber(fitted[field], own);
     if (n !== null) return `${path}.${field} has the number ${n}, which is not in the input`;
   }
   return null;
 }
 
+/** The reason and challenge as the founder sees them: whole sentences only. */
+function rowTexts(row: RowValues): { reason: string; challenge: string; reasonCut: boolean } {
+  const reason = wholeSentences(row.reason, REASON_MAX);
+  const challenge = wholeSentences(row.challenge, CHALLENGE_MAX, "?");
+  return { reason: reason.text, challenge: challenge.text, reasonCut: reason.cut };
+}
+
 export function agentRow(key: AssumptionKey, row: RowValues, revision: number, rejections: Assumption["rejections"]): Assumption {
   const meta = ASSUMPTION_META[key];
+  const texts = rowTexts(row);
   return {
     key,
     label: meta.label,
@@ -111,8 +140,8 @@ export function agentRow(key: AssumptionKey, row: RowValues, revision: number, r
     low: row.low,
     base: row.base,
     high: row.high,
-    reason: row.reason.trim(),
-    challenge: row.challenge.trim(),
+    reason: texts.reason,
+    challenge: texts.challenge,
     status: "pending",
     origin: "agent",
     revision,
