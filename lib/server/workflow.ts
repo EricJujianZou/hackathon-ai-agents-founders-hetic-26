@@ -9,6 +9,7 @@ import type {
   AssumptionKey,
   Progress,
   Run,
+  RunStatus,
   SizeBand,
   StepName,
 } from "@/lib/types";
@@ -78,16 +79,51 @@ function stepContext(runId: string, step: StepName): StepContext {
   };
 }
 
+type MainStep = Exclude<StepName, "rework">;
+
+// The status a run has while each main step runs.
+const STEP_STATUS: Record<MainStep, RunStatus> = {
+  classify: "classifying",
+  fetch: "fetching",
+  draft: "drafting",
+  questions: "finalizing",
+};
+
+// A step's result is applied only while the run is still in that step. Another
+// server process on the same database (its startup sweep) can fail a run while a
+// model call is still running here, and a late result must not bring it back.
+// Returns the run when the change was applied, or null when the run had moved on.
+function inStep(id: string, step: MainStep, change: (run: StoredRun) => void): StoredRun | null {
+  let applied = false;
+  const run = updateRun(id, (r) => {
+    if (r.status !== STEP_STATUS[step]) return;
+    change(r);
+    applied = true;
+  });
+  return applied ? run : null;
+}
+
+// Applies a step's result, or logs that it was dropped because the run had moved on.
+function finishStep(id: string, step: MainStep, change: (run: StoredRun) => void): boolean {
+  if (inStep(id, step, change)) return true;
+  addEvent(id, {
+    step,
+    level: "warn",
+    text: `The ${step} step ended after the run had stopped; its answer was not used`,
+  });
+  return false;
+}
+
 // Runs a step job; an unexpected error fails the run with a message instead of
-// leaving it spinning.
-async function guarded(runId: string, step: StepName, fn: () => Promise<void>): Promise<void> {
+// leaving it spinning. A run that has already left the step keeps its state.
+async function guarded(runId: string, step: MainStep, fn: () => Promise<void>): Promise<void> {
   try {
     await fn();
   } catch (err) {
     const message = `The ${step} step stopped with an error: ${(err as Error)?.message ?? String(err)}`;
     console.error(`run ${runId}:`, err);
     if (!getStored(runId)) return;
-    updateRun(runId, (r) => {
+    inStep(runId, step, (r) => {
       r.status = "failed";
       r.progress = null;
       r.finishedAt = new Date().toISOString();
@@ -164,16 +200,18 @@ export function createRun(body: unknown): Run {
 
 async function classifyJob(id: string): Promise<void> {
   await guarded(id, "classify", async () => {
-    const run = updateRun(id, (r) => {
+    const run = inStep(id, "classify", (r) => {
       r.progress = progress("classify");
     });
+    if (!run) return; // failed while the job waited in the queue
     const res = await classify({ description: run.description, shortlist: run.shortlist }, stepContext(id, "classify"));
-    updateRun(id, (r) => {
+    const applied = finishStep(id, "classify", (r) => {
       r.candidates = res.candidates;
       r.candidatesOrigin = res.origin;
       r.status = "pick_activity";
       r.progress = null;
     });
+    if (!applied) return;
     const picked = listText(res.candidates.map((c) => c.display));
     if (res.origin === "agent") {
       addEvent(id, { step: "classify", level: "info", text: `The agent picked ${picked}` });
@@ -234,41 +272,46 @@ export function pickActivity(id: string, body: unknown): Run {
 async function fetchJob(id: string): Promise<void> {
   await guarded(id, "fetch", async () => {
     const run = getStored(id)!;
+    if (run.status !== "fetching") return;
     const choice = run.choice!;
     const outcome = await getCounts(run.country, choice.nace, choice.bands);
-    addEvent(id, { step: "fetch", ...outcome.event });
     if (!outcome.counts) {
       // Back to gate 1 so the founder can pick a group Eurostat has numbers for.
-      updateRun(id, (r) => {
+      const applied = finishStep(id, "fetch", (r) => {
         r.status = "pick_activity";
         r.progress = null;
         r.choice = null;
       });
+      if (applied) addEvent(id, { step: "fetch", ...outcome.event });
       return;
     }
-    updateRun(id, (r) => {
+    const applied = finishStep(id, "fetch", (r) => {
       r.counts = outcome.counts;
       r.status = "drafting";
       r.progress = progress("draft");
     });
+    if (!applied) return;
+    addEvent(id, { step: "fetch", ...outcome.event });
     enqueue({ runId: id, step: "draft", run: () => draftJob(id) });
   });
 }
 
 async function draftJob(id: string): Promise<void> {
   await guarded(id, "draft", async () => {
-    const run = updateRun(id, (r) => {
+    const run = inStep(id, "draft", (r) => {
       r.progress = progress("draft");
     });
+    if (!run) return; // failed while the job waited in the queue
     const res = await draft(
       { description: run.description, counts: run.counts!, drill: run.drill },
       stepContext(id, "draft"),
     );
-    updateRun(id, (r) => {
+    const applied = finishStep(id, "draft", (r) => {
       r.assumptions = res.assumptions;
       r.status = "review";
       r.progress = null;
     });
+    if (!applied) return;
     addEvent(
       id,
       res.origin === "agent"
@@ -394,24 +437,44 @@ export function actOnAssumption(id: string, keyParam: string, body: unknown): { 
 
 async function reworkJob(id: string, key: AssumptionKey): Promise<void> {
   const short = ASSUMPTION_META[key].short;
+  // Progress follows the rows still in rework, and only while the run is in review.
   const nextProgress = (r: StoredRun) => {
+    if (r.status !== "review") return;
     const next = r.assumptions.find((a) => a.status === "reworking");
     r.progress = next ? progress("rework", next.key) : null;
   };
   try {
-    const run = updateRun(id, (r) => {
-      r.progress = progress("rework", key);
-    });
-    const row = run.assumptions.find((a) => a.key === key);
-    if (!row || row.status !== "reworking" || !run.counts) {
+    const before = getStored(id);
+    if (!before) return;
+    const start = before.assumptions.find((a) => a.key === key);
+    if (before.status !== "review" || !start || start.status !== "reworking" || !before.counts) {
       updateRun(id, nextProgress);
       return;
     }
-    const res = await rework({ description: run.description, counts: run.counts, row }, stepContext(id, "rework"));
+    const run = updateRun(id, (r) => {
+      r.progress = progress("rework", key);
+    });
+    const row = run.assumptions.find((a) => a.key === key)!;
+    const res = await rework({ description: run.description, counts: run.counts!, row }, stepContext(id, "rework"));
+    // Applied only to the same row still waiting for this rework: a restart sweep on
+    // another server can put it back to pending, and the founder can then approve it.
+    let applied = false;
     updateRun(id, (r) => {
-      r.assumptions = r.assumptions.map((a) => (a.key === key ? res.row : a));
+      const now = r.assumptions.find((a) => a.key === key);
+      if (r.status === "review" && now?.status === "reworking" && now.revision === row.revision) {
+        r.assumptions = r.assumptions.map((a) => (a.key === key ? res.row : a));
+        applied = true;
+      }
       nextProgress(r);
     });
+    if (!applied) {
+      addEvent(id, {
+        step: "rework",
+        level: "warn",
+        text: `The rework of ${short} ended after the row had changed; its answer was not used`,
+      });
+      return;
+    }
     addEvent(
       id,
       res.reworked
@@ -454,9 +517,10 @@ export function finalizeRun(id: string): Run {
 
 async function questionsJob(id: string): Promise<void> {
   await guarded(id, "questions", async () => {
-    const run = updateRun(id, (r) => {
+    const run = inStep(id, "questions", (r) => {
       r.progress = progress("questions");
     });
+    if (!run) return; // failed while the job waited in the queue
     const counts = run.counts!;
     const market = computeMarket(counts, run.assumptions);
     if (!market) throw new Error("the market cannot be computed from these assumptions");
@@ -472,7 +536,7 @@ async function questionsJob(id: string): Promise<void> {
       questionsMissing: res.missing,
       stats,
     });
-    updateRun(id, (r) => {
+    const applied = finishStep(id, "questions", (r) => {
       r.result = {
         finalizedAt: finishedAt,
         questions: res.questions,
@@ -484,6 +548,7 @@ async function questionsJob(id: string): Promise<void> {
       r.finishedAt = finishedAt;
       r.progress = null;
     });
+    if (!applied) return;
     addEvent(
       id,
       res.missing

@@ -6,7 +6,7 @@ import type { Assumption, Counts, InvestorQuestion, Market } from "@/lib/types";
 import { type AttemptRecord, type StepContext, inventedNumber, numberSet, promptText, runChecked } from "../attempts";
 import type { ChatMessage } from "../llm";
 import { formatInt } from "../market";
-import { NUMBER_RULE, PERCENT_RULE, countsBlock, describeRow, wholeSentences } from "./shared";
+import { NUMBER_RULE, PERCENT_RULE, countsBlock, describeRow, plainText, wholeSentences } from "./shared";
 
 const TEXT_MAX = 300;
 
@@ -52,7 +52,9 @@ export function questionsMessages(counts: Counts, assumptions: Assumption[], mar
         "",
         "Write exactly 3 questions an investor will ask about this slide.",
         `At least one question must target ${market.sensitivity.find((b) => b.widest)?.key}, the assumption with the widest bar.`,
-        'Use target "data" for a question about the counts: the year, the activity group being wider than the buyers, withheld or estimated cells.',
+        'Use target "data" for a question about a gap in the counts: the year, the activity group being wider than the buyers, withheld or estimated cells.',
+        "The slide already shows every count above, so never ask for a count it gives.",
+        "In question and why, name an assumption in plain words, not by its key.",
         '- question: one question ending with "?", at most 300 characters.',
         "- target: segment_share, price_per_month, capture_share or data.",
         "- why: one sentence of at most 300 characters that says why the question matters for this slide.",
@@ -110,7 +112,7 @@ export async function questions(
   return {
     questions: value.questions.map((q) => {
       const fitted = fitQuestion(q);
-      return { question: fitted.question, target: q.target, why: fitted.why };
+      return { question: plainText(fitted.question), target: q.target, why: plainText(fitted.why) };
     }),
     missing: false,
     records,
