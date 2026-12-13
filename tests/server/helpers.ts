@@ -49,6 +49,13 @@ export function demoAssumptions(status: Assumption["status"] = "pending"): Assum
   }));
 }
 
+// The top-level keys of a Run in the contract examples, sorted.
+export const RUN_KEYS = [
+  "assumptions", "calls", "candidates", "candidatesOrigin", "choice", "country", "countryLabel", "counts",
+  "createdAt", "description", "drill", "error", "events", "finishedAt", "id", "market", "progress", "result",
+  "shortlist", "stats", "status",
+];
+
 // ---- Model test double ----
 
 export const VALID_DRAFT = {
@@ -139,19 +146,22 @@ export const model = {
   handlers: {} as Record<string, Handler>,
   requests: [] as ModelRequest[],
   gate: null as Promise<void> | null, // while set, every call waits for it
+  release: null as (() => void) | null,
   reset() {
+    this.release?.();
     this.handlers = {};
     this.requests = [];
-    this.gate = null;
   },
-  // Holds every model call until release() is called.
+  // Holds every model call until the returned function is called.
   hold(): () => void {
-    let release!: () => void;
-    this.gate = new Promise<void>((r) => (release = r));
-    return () => {
+    let open!: () => void;
+    this.gate = new Promise<void>((r) => (open = r));
+    this.release = () => {
       this.gate = null;
-      release();
+      this.release = null;
+      open();
     };
+    return this.release;
   },
 };
 
@@ -175,6 +185,19 @@ export function eurostatUnreachable(): void {
       throw new TypeError("fetch failed");
     }),
   );
+}
+
+// The setup every route test file runs around each test.
+export async function cleanUp(): Promise<void> {
+  model.reset();
+  await settled();
+  vi.unstubAllGlobals();
+}
+
+export function freshState(): void {
+  resetDb();
+  model.reset();
+  eurostatUnreachable();
 }
 
 export function resetDb(): void {
