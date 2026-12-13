@@ -6,15 +6,13 @@ import type { Assumption, Counts, InvestorQuestion, Market } from "@/lib/types";
 import { type AttemptRecord, type StepContext, inventedNumber, numberSet, promptText, runChecked } from "../attempts";
 import type { ChatMessage } from "../llm";
 import { formatInt } from "../market";
-import { NUMBER_RULE, PERCENT_RULE, countsBlock, describeRow, plainText, wholeSentences } from "./shared";
+import { NUMBER_RULE, PERCENT_RULE, WORDS_ASK, countsBlock, describeRow, fitText } from "./shared";
 
 const TEXT_MAX = 300;
 
-/** Question and why as the founder sees them: whole sentences only (see wholeSentences). */
+/** Question and why as the founder sees them (see fitText). */
 function fitQuestion(q: { question: string; why: string }) {
-  const question = wholeSentences(q.question, TEXT_MAX, "?");
-  const why = wholeSentences(q.why, TEXT_MAX);
-  return { question: question.text, why: why.text, whyCut: why.cut };
+  return { question: fitText(q.question, TEXT_MAX, "question"), why: fitText(q.why, TEXT_MAX, "statement") };
 }
 
 export interface QuestionsResult {
@@ -55,9 +53,9 @@ export function questionsMessages(counts: Counts, assumptions: Assumption[], mar
         'Use target "data" for a question about a gap in the counts: the year, the activity group being wider than the buyers, withheld or estimated cells.',
         "The slide already shows every count above, so never ask for a count it gives.",
         "In question and why, name an assumption in plain words, not by its key.",
-        '- question: one question ending with "?", at most 300 characters.',
+        `- question: one question of at most ${WORDS_ASK} words, ending with "?".`,
         "- target: segment_share, price_per_month, capture_share or data.",
-        "- why: one sentence of at most 300 characters that says why the question matters for this slide.",
+        `- why: one sentence of at most ${WORDS_ASK} words that says why the question matters for this slide.`,
         NUMBER_RULE,
       ].join("\n"),
     },
@@ -89,15 +87,13 @@ export async function questions(
     check: (out) => {
       for (const [i, q] of out.questions.entries()) {
         const fitted = fitQuestion(q);
-        const question = fitted.question;
-        if (!question.endsWith("?")) return `questions.${i}.question must end with "?"`;
-        if (question.length > TEXT_MAX) return `questions.${i}.question is longer than 300 characters`;
-        if (fitted.whyCut) return `questions.${i}.why was cut at ${TEXT_MAX} characters`;
-        const why = fitted.why;
-        if (!why) return `questions.${i}.why is empty`;
-        if (why.length > TEXT_MAX) return `questions.${i}.why is longer than 300 characters`;
         for (const field of ["question", "why"] as const) {
-          const n = inventedNumber(fitted[field], allowed);
+          if (fitted[field].problem) return `questions.${i}.${field} ${fitted[field].problem}`;
+        }
+        if (!fitted.question.text.endsWith("?")) return `questions.${i}.question must end with "?"`;
+        if (!fitted.why.text) return `questions.${i}.why is empty`;
+        for (const field of ["question", "why"] as const) {
+          const n = inventedNumber(fitted[field].text, allowed);
           if (n !== null) return `questions.${i}.${field} has the number ${n}, which is not in the input`;
         }
       }
@@ -112,7 +108,7 @@ export async function questions(
   return {
     questions: value.questions.map((q) => {
       const fitted = fitQuestion(q);
-      return { question: plainText(fitted.question), target: q.target, why: plainText(fitted.why) };
+      return { question: fitted.question.text, target: q.target, why: fitted.why.text };
     }),
     missing: false,
     records,

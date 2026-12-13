@@ -6,7 +6,7 @@ import type { Assumption, AssumptionKey, Counts } from "@/lib/types";
 import { type AttemptRecord, type StepContext, numberSet, promptText, runChecked } from "../attempts";
 import type { ChatMessage } from "../llm";
 import { ASSUMPTION_KEYS } from "../market";
-import { KEY_RULES, NUMBER_RULE, PERCENT_RULE, agentRow, checkRow, countsBlock, emptyRows, rowFields } from "./shared";
+import { KEY_RULES, NUMBER_RULE, PERCENT_RULE, WORDS_ASK, agentRow, checkRow, countsBlock, emptyRows, rowFields } from "./shared";
 
 export interface DraftResult {
   assumptions: Assumption[];
@@ -35,8 +35,8 @@ export function draftMessages(description: string, counts: Counts): ChatMessage[
         ...ASSUMPTION_KEYS.map((k) => `- ${KEY_RULES[k]}`),
         PERCENT_RULE,
         "For each assumption also write:",
-        "- reason: one short sentence of at most 200 characters that explains the values.",
-        '- challenge: one short question of at most 200 characters the founder should check before approving the values, ending with "?".',
+        `- reason: one short sentence of at most ${WORDS_ASK} words that explains the values.`,
+        `- challenge: one short question of at most ${WORDS_ASK} words the founder should check before approving the values, ending with "?".`,
         NUMBER_RULE,
       ].join("\n"),
     },
