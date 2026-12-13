@@ -18,7 +18,7 @@ import { getCounts } from "./eurostat";
 import { ApiFailure, isObject } from "./http";
 import { chat } from "./llm";
 import { ASSUMPTION_KEYS, ASSUMPTION_META, computeMarket } from "./market";
-import { allGroups, findGroup, shortlist as keywordShortlist } from "./nace";
+import { allGroups, findGroup, shortlistDetail } from "./nace";
 import { background, enqueue, waitingCount } from "./queue";
 import { type StoredRun, addCall, addEvent, getStored, insertRun, newRunId, toRun, updateRun } from "./runs";
 import { slideMarkdown, slideSources } from "./slide";
@@ -129,7 +129,7 @@ export function createRun(body: unknown): Run {
     );
   }
 
-  const shortlist = keywordShortlist(description);
+  const { groups: shortlist, matched } = shortlistDetail(description);
   const now = new Date().toISOString();
   const run: StoredRun = {
     id: newRunId(),
@@ -150,10 +150,13 @@ export function createRun(body: unknown): Run {
     error: null,
   };
   insertRun(run);
+  const extra = shortlist.length - matched;
   addEvent(run.id, {
     step: "classify",
     level: shortlist.length < 3 ? "warn" : "info",
-    text: `Shortlisted ${shortlist.length} of ${allGroups().length} activity groups by keyword`,
+    text:
+      `Shortlisted ${matched} of ${allGroups().length} activity groups by keyword` +
+      (extra > 0 ? ` and ${extra} more from the same section` : ""),
   });
   enqueue({ runId: run.id, step: "classify", run: () => classifyJob(run.id) });
   return toRun(getStored(run.id)!);

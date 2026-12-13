@@ -97,10 +97,18 @@ function index() {
   return stemIndex;
 }
 
+export interface Shortlist {
+  groups: NaceGroup[]; // at most 20: keyword matches first, then neighbours
+  matched: number;     // how many of them matched the description by keyword
+}
+
 // Scores each group by the 5-letter stems its label shares with the description.
-// A stem found in few labels counts more than one found in many.
-// Returns at most 20 groups with a score above 0, best first, ties in code order.
-export function shortlist(description: string): NaceGroup[] {
+// A stem found in few labels counts more than one found in many. The matches come
+// best first, ties in code order. When fewer than 20 match, the list is filled with
+// the other groups of the best match's division ("71"), then of its section ("M"),
+// in code order, so the model can pick a close group the keywords missed (for the
+// sample, 74.1 Specialised design activities). No match gives an empty list.
+export function shortlistDetail(description: string): Shortlist {
   const { stems: byCode, df } = index();
   const total = allGroups().length;
   const wanted = stems(description);
@@ -114,5 +122,23 @@ export function shortlist(description: string): NaceGroup[] {
     if (score > 0) scored.push({ group: g, score });
   }
   scored.sort((a, b) => b.score - a.score || a.group.code.localeCompare(b.group.code));
-  return scored.slice(0, SHORTLIST_SIZE).map((s) => s.group);
+  const groups = scored.slice(0, SHORTLIST_SIZE).map((s) => s.group);
+  const matched = groups.length;
+  if (matched > 0 && matched < SHORTLIST_SIZE) {
+    const best = groups[0].code;
+    const taken = new Set(groups.map((g) => g.code));
+    const division = allGroups().filter((g) => g.code.slice(0, 3) === best.slice(0, 3));
+    const section = allGroups().filter((g) => g.code[0] === best[0]);
+    for (const g of [...division, ...section]) {
+      if (groups.length >= SHORTLIST_SIZE) break;
+      if (taken.has(g.code)) continue;
+      taken.add(g.code);
+      groups.push(g);
+    }
+  }
+  return { groups, matched };
+}
+
+export function shortlist(description: string): NaceGroup[] {
+  return shortlistDetail(description).groups;
 }

@@ -1,15 +1,16 @@
-// STUB: returns the ARCH.md contract example. The backend builder replaces it.
-import { runDone, runReview, stubJson } from "../../_stub/runs";
+// GET /api/runs/:id: the whole run state. The frontend polls it every second while
+// progress is not null.
+import { ApiFailure, handle, json } from "@/lib/server/http";
+import { loadRun } from "@/lib/server/runs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// GET /api/runs/:id: the whole run state.
-// The stub returns the finished run for the id "done" and the gate 2 example for any other id.
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ id: string }> },
-): Promise<Response> {
-  const { id } = await params;
-  return stubJson(id === "done" ? runDone : runReview);
+export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }): Promise<Response> {
+  return handle(async () => {
+    const { id } = await ctx.params;
+    const run = loadRun(id);
+    if (!run) throw new ApiFailure(404, "not_found", `No run with id ${id}`);
+    return json(run);
+  });
 }
