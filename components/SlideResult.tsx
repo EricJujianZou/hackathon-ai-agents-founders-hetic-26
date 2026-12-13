@@ -72,6 +72,26 @@ export function SlideResult({ run, repoUrl }: { run: Run; repoUrl: string | null
       )}
 
       <div className={styles.column}>
+        {/* The copy action sits under the numerals so it is on the first screen at 390 and 1440. */}
+        <div className={styles.copy}>
+          <button
+            type="button"
+            className="btn-primary"
+            data-testid="copy-markdown"
+            disabled={result === null}
+            onClick={copy}
+          >
+            {copied === "done" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            {copied === "done" ? "Copied" : "Copy Markdown"}
+          </button>
+          {copied === "failed" && (
+            <p className="message message-bad" role="alert">
+              <CircleX size={16} aria-hidden="true" />
+              <span>The browser blocked the clipboard.</span>
+            </p>
+          )}
+        </div>
+
         {market && (
           <details className={styles.formulas} data-testid="formulas">
             <summary className={styles.summary}>Formulas</summary>
@@ -142,25 +162,6 @@ export function SlideResult({ run, repoUrl }: { run: Run; repoUrl: string | null
           </span>
           {stats.handMinutes !== null && <span>By hand {formatCount(stats.handMinutes)} min</span>}
         </p>
-
-        <div className={styles.copy}>
-          <button
-            type="button"
-            className="btn-primary"
-            data-testid="copy-markdown"
-            disabled={result === null}
-            onClick={copy}
-          >
-            {copied === "done" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-            {copied === "done" ? "Copied" : "Copy Markdown"}
-          </button>
-          {copied === "failed" && (
-            <p className="message message-bad" role="alert">
-              <CircleX size={16} aria-hidden="true" />
-              <span>The browser blocked the clipboard.</span>
-            </p>
-          )}
-        </div>
       </div>
 
       <footer className={styles.footer}>
