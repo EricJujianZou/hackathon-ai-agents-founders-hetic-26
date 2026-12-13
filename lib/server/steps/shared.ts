@@ -44,7 +44,7 @@ export const KEY_RULES: Record<AssumptionKey, string> = {
   segment_share:
     "segment_share: the percent of the enterprises in this activity group that fit the product and would use it. Above 0, at most 100.",
   price_per_month:
-    "price_per_month: the price per firm per month in EUR. From 1 to 100000. If the description gives a price, use it as the base value.",
+    "price_per_month: the price per firm per month in EUR. From 1 to 100000. If the description gives a price, use it as the base value, with low at or below it and high at or above it.",
   capture_share:
     "capture_share: the percent of the SAM the product wins in 3 years. Above 0, at most 50.",
 };
@@ -83,6 +83,27 @@ export function wholeSentences(text: string, max: number, ends = ".!?"): { text:
   return { text: t, cut: true };
 }
 
+/**
+ * Model text as the founder reads it on the page and the slide. The design rules
+ * ban em and en dashes in UI copy, and the model writes them ("firms with
+ * 10–19 employees"), so a dash between two numbers becomes " to ", any other em
+ * dash or spaced en dash becomes a comma, and an en dash inside a word becomes a
+ * hyphen. Assumption keys the model copies from the prompt ("capture_share")
+ * become their plain names. No number changes, so the number check still holds.
+ */
+export function plainText(text: string): string {
+  return text
+    .replace(/(\d)\s*[‒-―]\s*(?=\d)/g, "$1 to ")
+    .replace(/\s*[—―]\s*/g, ", ")
+    .replace(/\s+[‒–]\s+/g, ", ")
+    .replace(/[‒–]/g, "-")
+    .replace(/\b(segment_share|price_per_month|capture_share)\b/g, (k) => ASSUMPTION_META[k as AssumptionKey].short)
+    .replace(/^[,\s]+/, "")
+    .replace(/,\s*([,.;:!?])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
 export const rowFields = {
   low: z.number(),
   base: z.number(),
@@ -101,8 +122,10 @@ export interface RowValues {
 
 // The draft and rework rules for one row. Returns a message or null.
 export function checkRow(row: RowValues, key: AssumptionKey, allowed: Set<number>, path: string): string | null {
-  if (row.low > row.base) return `${path}: low is above base`;
-  if (row.base > row.high) return `${path}: base is above high`;
+  // The values go into the message, because the retry shows it to the model.
+  const order = `give ${key} with low <= base <= high`;
+  if (row.low > row.base) return `${path}: low is above base (low ${row.low}, base ${row.base}); ${order}`;
+  if (row.base > row.high) return `${path}: base is above high (base ${row.base}, high ${row.high}); ${order}`;
   if (key === "price_per_month") {
     if (row.low < 1 || row.high > 100_000) return `${path}: the price must be from 1 to 100000 EUR`;
   } else {
@@ -140,8 +163,8 @@ export function agentRow(key: AssumptionKey, row: RowValues, revision: number, r
     low: row.low,
     base: row.base,
     high: row.high,
-    reason: texts.reason,
-    challenge: texts.challenge,
+    reason: plainText(texts.reason),
+    challenge: plainText(texts.challenge),
     status: "pending",
     origin: "agent",
     revision,

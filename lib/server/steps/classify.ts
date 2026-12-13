@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { ActivityCandidate, NaceGroup } from "@/lib/types";
 import { type AttemptRecord, type StepContext, inventedNumber, numberSet, promptText, runChecked } from "../attempts";
 import type { ChatMessage } from "../llm";
-import { NUMBER_RULE, wholeSentences } from "./shared";
+import { NUMBER_RULE, plainText, wholeSentences } from "./shared";
 
 const PICK_REASON_MAX = 200;
 
@@ -91,7 +91,7 @@ export async function classify(
     candidates: value.picks.map((p, i) => ({
       ...byCode.get(p.code)!,
       rank: (i + 1) as 1 | 2 | 3,
-      reason: wholeSentences(p.reason, PICK_REASON_MAX).text,
+      reason: plainText(wholeSentences(p.reason, PICK_REASON_MAX).text),
     })),
     origin: "agent",
     records,

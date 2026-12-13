@@ -80,8 +80,8 @@ describe("draft step", () => {
   const failures: Array<[string, string, RegExp]> = [
     ["a missing key", draftWith((d) => d.assumptions.pop()), /^schema: assumptions: /],
     ["a missing field", draftWith((d) => delete (d.assumptions[0] as Partial<(typeof d.assumptions)[0]>).reason), /^schema: assumptions\.0\.reason: expected string$/],
-    ["low above base", draftWith((d) => (d.assumptions[0].low = 40)), /^check: assumptions\.0: low is above base$/],
-    ["base above high", draftWith((d) => (d.assumptions[1].high = 45)), /^check: assumptions\.1: base is above high$/],
+    ["low above base", draftWith((d) => (d.assumptions[0].low = 40)), /^check: assumptions\.0: low is above base \(low 40, base 35\); give segment_share with low <= base <= high$/],
+    ["base above high", draftWith((d) => (d.assumptions[1].high = 45)), /^check: assumptions\.1: base is above high \(base 49, high 45\); give price_per_month with low <= base <= high$/],
     ["a percent of 120", draftWith((d) => (d.assumptions[0].high = 120)), /^check: assumptions\.0: segment_share must be above 0 and at most 100$/],
     ["a capture share above 50", draftWith((d) => (d.assumptions[2].high = 60)), /^check: assumptions\.2: capture_share must be above 0 and at most 50$/],
     ["a key given twice", draftWith((d) => (d.assumptions[2].key = "segment_share")), /^check: assumptions\.2\.key segment_share appears twice$/],
