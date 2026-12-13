@@ -2,7 +2,7 @@
 // Every model call and event of the run, in time order, behind a closed
 // details element. Times are offsets from the run's start.
 import { Check, ChevronRight, CircleX, Info, TriangleAlert, X } from "lucide-react";
-import { formatCount } from "@/lib/client/format";
+import { formatCount, withoutDashes } from "@/lib/client/format";
 import { track } from "@/lib/client/track";
 import type { ModelCall, Run, RunEvent } from "@/lib/types";
 import styles from "./StepLog.module.css";
@@ -65,7 +65,7 @@ export function StepLog({ run }: { run: Run }) {
           <li key={i} className={styles.entry} data-testid="step-log-row">
             <span className={`${styles.time} num`}>{offset(run.createdAt, e.at)}</span>
             {e.kind === "call" ? <CallIcon call={e.call} /> : <EventIcon level={e.event.level} />}
-            {e.kind === "call" ? <CallLine call={e.call} /> : <span className={styles.text}>{e.event.text}</span>}
+            {e.kind === "call" ? <CallLine call={e.call} /> : <span className={styles.text}>{withoutDashes(e.event.text)}</span>}
           </li>
         ))}
       </ol>

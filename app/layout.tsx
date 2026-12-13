@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   title: "Market Count",
   description:
     "Build the market slide of an investor deck from official Eurostat firm counts and assumptions you approve.",
+  // A linked icon, so browsers do not ask for /favicon.ico and log a 404.
+  icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {

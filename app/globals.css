@@ -89,6 +89,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Focus and scrollIntoView keep a control clear of the status line and of
+     the sticky action bar on Pick activity and Review. */
+  scroll-padding-bottom: calc(var(--status-height) + var(--s-8) + var(--s-6) + env(safe-area-inset-bottom));
 }
 
 body {

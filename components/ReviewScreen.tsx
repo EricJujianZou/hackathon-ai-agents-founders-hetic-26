@@ -67,25 +67,27 @@ export function ReviewScreen({
           </ol>
 
           {run.market && run.market.sensitivity.length > 0 && <SensitivityBars bars={run.market.sensitivity} />}
-
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className="btn-primary"
-              data-testid="export-button"
-              disabled={!canExport}
-              onClick={exportSlide}
-            >
-              Export slide
-            </button>
-            {exportError && (
-              <p className="message message-bad" role="alert" data-testid="export-error">
-                <CircleX size={16} aria-hidden="true" />
-                <span>{exportError}</span>
-              </p>
-            )}
-          </div>
         </section>
+
+        {/* Outside the panel so that, under 900px, it can stick to the bottom
+            of the screen from the first scroll position. */}
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className="btn-primary"
+            data-testid="export-button"
+            disabled={!canExport}
+            onClick={exportSlide}
+          >
+            Export slide
+          </button>
+          {exportError && (
+            <p className="message message-bad" role="alert" data-testid="export-error">
+              <CircleX size={16} aria-hidden="true" />
+              <span>{exportError}</span>
+            </p>
+          )}
+        </div>
 
         <div className={styles.log}>
           <StepLog run={run} />
