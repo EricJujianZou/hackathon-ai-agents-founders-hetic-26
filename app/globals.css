@@ -101,6 +101,8 @@ body {
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   cursor: default;
+  /* Reserves the fixed status line's height on every screen. */
+  padding-bottom: calc(var(--status-height) + env(safe-area-inset-bottom));
   transition: background-color var(--t-state) var(--ease), color var(--t-state) var(--ease);
 }
 

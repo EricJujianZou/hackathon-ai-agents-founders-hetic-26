@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiError, Run } from "@/lib/types";
 import { getRun } from "./api";
+import { forgetRun, peekRun } from "./runCache";
 
 export const POLL_MS = 1000;
 
@@ -15,11 +16,15 @@ export interface RunState {
 }
 
 export function useRun(id: string): RunState {
-  const [run, setRunState] = useState<Run | null>(null);
+  const [run, setRunState] = useState<Run | null>(() => peekRun(id));
   const [error, setError] = useState<ApiError | null>(null);
   // Bumped by setRun so the polling effect restarts after an action.
   const [epoch, setEpoch] = useState(0);
-  const latest = useRef<Run | null>(null);
+  const latest = useRef<Run | null>(run);
+
+  useEffect(() => {
+    forgetRun(id);
+  }, [id]);
 
   const setRun = useCallback((next: Run) => {
     latest.current = next;
