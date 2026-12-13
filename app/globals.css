@@ -1,1 +1,320 @@
-/* Global styles. The frontend builder writes these from DESIGN.md. */
+/* Market Count global styles. Every token comes from DESIGN.md ## Tokens.
+   Component CSS modules use only these custom properties for color, type,
+   radius and motion. Light is the default; [data-theme="dark"] is set by the
+   theme toggle and stored in localStorage. */
+
+:root {
+  /* Colors, light */
+  --ground: #f6f4ee;
+  --panel: #efebe2;
+  --control: #ffffff;
+  --ink: #1a1a17;
+  --ink-soft: #4a4943;
+  --ink-faint: #6b6961;
+  --line: #d9d5ca;
+  --accent: #ffcf1a;
+  --accent-ink: #1a1a17;
+  --link: #1f4fd1;
+  --ok: #1d7a3e;
+  --bad: #b3261e;
+
+  /* Fonts */
+  --font-display: "Newsreader", Georgia, serif;
+  --font-body: "Public Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Type scale */
+  --fs-display: clamp(2.25rem, 6vw, 3.75rem);
+  --fs-title: 1.5rem;
+  --fs-body: 1rem;
+  --fs-small: 0.8125rem;
+  --lh-display: 1;
+  --lh-title: 1.05;
+  --lh-body: 1.5;
+  --lh-small: 1.45;
+
+  /* Spacing, 4px base */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 3.5rem;
+  --gutter: clamp(16px, 4.4vw, 56px);
+  --container: 1120px;
+  --column-describe: 640px;
+  --column-reading: 760px;
+
+  /* Radius and shadow */
+  --radius-container: 0;
+  --radius-control: 2px;
+  --shadow: none;
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-state: 160ms;
+  --t-pin: 200ms;
+  --t-grow: 250ms;
+  --t-bar: 1.2s;
+
+  /* Status line: one mono line, a gap and the 2px bar */
+  --status-height: 2.5rem;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --ground: #151513;
+  --panel: #1d1d1a;
+  --control: #262622;
+  --ink: #eeece6;
+  --ink-soft: #bdbab1;
+  --ink-faint: #8f8c83;
+  --line: #34332f;
+  --accent: #ffd43b;
+  --accent-ink: #151513;
+  --link: #8fb0ff;
+  --ok: #5cc489;
+  --bad: #ff8a80;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+  transition: background-color var(--t-state) var(--ease), color var(--t-state) var(--ease);
+}
+
+/* Headings take their size from the component that uses them, so a heading
+   never falls back to a browser size that is off the type scale. */
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+  text-wrap: balance;
+}
+
+input,
+textarea {
+  cursor: text;
+}
+
+select,
+label,
+summary {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  user-select: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Shared helpers used by more than one component */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The main action. One per screen. Disabled it drops to a flat panel so the
+   yellow only shows when the action is ready. */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: var(--s-2) var(--s-5);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  transition: background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease),
+    color var(--t-state) var(--ease);
+}
+
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.btn-primary:disabled {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink-faint);
+}
+
+/* Secondary controls: raised with a solid fill and a hairline. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 2.25rem;
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--control);
+  color: var(--ink);
+  font-weight: 600;
+  transition: background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.btn:disabled {
+  color: var(--ink-faint);
+  background: var(--panel);
+}
+
+.btn svg,
+.btn-primary svg {
+  flex: none;
+}
+
+.field {
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--control);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  transition: border-color var(--t-state) var(--ease);
+}
+
+.field:hover {
+  border-color: var(--ink-faint);
+}
+
+.field:focus-visible {
+  border-color: var(--link);
+}
+
+/* An API error or a fallback line next to the element it concerns. */
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--ink);
+  max-width: 62ch;
+}
+
+.message svg {
+  flex: none;
+  margin-top: 0.1em;
+}
+
+.message-bad svg {
+  color: var(--bad);
+}
+
+/* The highlighter mark on the number an investor will question. */
+.highlight {
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 0 0.2em;
+  margin: 0 -0.05em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
