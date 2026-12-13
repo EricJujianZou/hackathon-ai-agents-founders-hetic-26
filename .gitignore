@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# testing
+/coverage
+
+# next.js
+.next/
+/out/
+/build
+
+# env files: only the example is committed
+.env
+.env.local
+.env.*.local
+
+# runtime database (WAL mode adds -wal and -shm files)
+data/*.db
+data/app.db*
+
+# end-to-end test output
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+e2e/results.json
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
