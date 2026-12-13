@@ -1,0 +1,17 @@
+.toggle {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+
+.sun {
+  display: none;
+}
+
+:global([data-theme="dark"]) .sun {
+  display: block;
+}
+
+:global([data-theme="dark"]) .moon {
+  display: none;
+}

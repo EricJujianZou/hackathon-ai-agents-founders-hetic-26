@@ -1,0 +1,31 @@
+/* Heron-style nav: hairline cells, no fill. */
+.header {
+  border-bottom: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 3.5rem;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  padding-right: var(--s-5);
+  border-right: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-body);
+  letter-spacing: -0.01em;
+  user-select: none;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  padding-left: var(--s-4);
+  border-left: 1px solid var(--line);
+}

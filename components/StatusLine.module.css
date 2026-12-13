@@ -1,0 +1,70 @@
+.status {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  min-height: calc(var(--status-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  pointer-events: none;
+}
+
+.status[data-active="true"] {
+  background: var(--ground);
+  border-top: 1px solid var(--line);
+  pointer-events: auto;
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 2px;
+  overflow: hidden;
+}
+
+.segment {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30%;
+  height: 100%;
+  background: var(--ink);
+  animation: slide var(--t-bar) linear infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(333.34%);
+  }
+}
+
+.text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s-5);
+  min-height: var(--status-height);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--ink);
+}
+
+.text span:not(:first-child) {
+  color: var(--ink-soft);
+}
+
+/* Reduced motion: the moving segment becomes a static striped bar. The stripes
+   are a dashed border, so no gradient is involved. */
+@media (prefers-reduced-motion: reduce) {
+  .segment {
+    width: 100%;
+    height: 0;
+    background: transparent;
+    border-top: 2px dashed var(--ink);
+    animation: none;
+  }
+}

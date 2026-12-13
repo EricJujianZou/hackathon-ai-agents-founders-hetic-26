@@ -1,0 +1,57 @@
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--s-1);
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: var(--s-3);
+  margin-left: var(--s-2);
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--ink-faint);
+  border-radius: var(--radius-container);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  animation: pin var(--t-pin) var(--ease);
+}
+
+/* The leader line from the tag up to its number. */
+.tag::before {
+  content: "";
+  position: absolute;
+  left: var(--s-2);
+  bottom: 100%;
+  width: 1px;
+  height: calc(var(--s-3) + 1px);
+  background: var(--ink-faint);
+}
+
+.tag[data-kind="guess"] {
+  border-style: dashed;
+}
+
+.tag[data-kind="approved"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.tag[data-kind="approved"]::before {
+  background: var(--ink);
+}
+
+.check {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--ok);
+}
+
+@keyframes pin {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
