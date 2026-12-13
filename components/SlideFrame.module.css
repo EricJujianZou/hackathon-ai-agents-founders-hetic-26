@@ -1,0 +1,100 @@
+.frame {
+  position: relative;
+  padding: var(--s-5);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-container);
+  container-type: inline-size;
+}
+
+/* Crop marks on two corners, so the frame reads as a slide on the page. */
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--ink);
+  border-style: solid;
+  border-width: 0;
+}
+
+.frame::before {
+  top: -1px;
+  left: -1px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.frame::after {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.context {
+  padding-bottom: var(--s-4);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--ink-soft);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-5) var(--s-4);
+  padding-block: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+.counts {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+
+@container (max-width: 520px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.value {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 500;
+  line-height: var(--lh-title);
+  letter-spacing: -0.01em;
+}
+
+.withheld {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--ink-soft);
+  padding-block: 0.3rem;
+}
+
+.slot {
+  width: 6.5rem;
+  height: calc(var(--fs-title) * var(--lh-title));
+  border: 1px dashed var(--line);
+}
