@@ -106,12 +106,16 @@ export function withoutStrayQuote(text: string): string {
  * ban em and en dashes in UI copy, and the model writes them ("firms with
  * 10–19 employees"), so a dash between two numbers becomes " to ", any other em
  * dash or spaced en dash becomes a comma, and an en dash inside a word becomes a
- * hyphen. Assumption keys the model copies from the prompt ("capture_share")
- * become their plain names. No number changes, so the number check still holds.
+ * hyphen. A dash or minus sign written straight before a number after a space
+ * ("from 60 to –55") is dropped, because no count, percent or price here is
+ * negative; the design audit saw "-55" on Review where the stored high was 55.
+ * Assumption keys the model copies from the prompt ("capture_share") become
+ * their plain names. No number changes, so the number check still holds.
  */
 export function plainText(text: string): string {
   return text
     .replace(/(\d)\s*[‒-―]\s*(?=\d)/g, "$1 to ")
+    .replace(/(^|[\s(])[‒–−-](?=\d)/g, "$1")
     .replace(/\s*[—―]\s*/g, ", ")
     .replace(/\s+[‒–]\s+/g, ", ")
     .replace(/[‒–]/g, "-")
@@ -120,6 +124,53 @@ export function plainText(text: string): string {
     .replace(/,\s*([,.;:!?])/g, "$1")
     .replace(/[ \t]{2,}/g, " ")
     .trim();
+}
+
+// DESIGN.md caps a reason at 30 words. The design audit of quality loop 2 failed
+// a reworked reason of 34 words, and stored runs had a 35-word draft reason and a
+// 32-word investor "why". The prompts ask for 25 words to leave room.
+export const WORDS_MAX = 30;
+export const WORDS_ASK = 25;
+
+export function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/** The longest run of leading whole sentences with at most `max` words, or "". */
+function leadingSentences(text: string, max: number): string {
+  let kept = "";
+  for (let i = 0; i < text.length; i++) {
+    if (!".!?".includes(text[i]) || (i < text.length - 1 && !/\s/.test(text[i + 1]))) continue;
+    const upTo = text.slice(0, i + 1);
+    if (wordCount(upTo) > max) break;
+    kept = upTo;
+  }
+  return kept.trim();
+}
+
+/**
+ * One model text field as it is stored and shown, with the checks every field
+ * shares: whole sentences within the character limit (wholeSentences), plain
+ * text (plainText), and at most WORDS_MAX words. A statement over the word limit
+ * keeps its leading whole sentences that fit. A question must fit as written,
+ * because cutting it would drop the question. `problem` is the check message,
+ * to put after the field path, or null when the text passes.
+ */
+export function fitText(
+  raw: string,
+  maxChars: number,
+  kind: "statement" | "question",
+): { text: string; problem: string | null } {
+  const whole = wholeSentences(raw, maxChars, kind === "question" ? "?" : ".!?");
+  if (whole.cut) return { text: whole.text, problem: `was cut at ${maxChars} characters` };
+  if (whole.text.length > maxChars) return { text: whole.text, problem: `is longer than ${maxChars} characters` };
+  const text = plainText(whole.text);
+  const words = wordCount(text);
+  if (words <= WORDS_MAX) return { text, problem: null };
+  const kept = kind === "statement" ? leadingSentences(text, WORDS_MAX) : "";
+  if (kept) return { text: kept, problem: null };
+  const what = kind === "question" ? "a question" : "one sentence";
+  return { text, problem: `has ${words} words; write ${what} of at most ${WORDS_MAX} words` };
 }
 
 export const rowFields = {
@@ -150,30 +201,22 @@ export function checkRow(row: RowValues, key: AssumptionKey, allowed: Set<number
     const max = key === "capture_share" ? 50 : 100;
     if (row.low <= 0 || row.high > max) return `${path}: ${key} must be above 0 and at most ${max}`;
   }
-  const fitted = rowTexts(row);
-  if (fitted.reasonCut) return `${path}.reason was cut at ${REASON_MAX} characters`;
-  const reason = fitted.reason;
-  if (!reason) return `${path}.reason is empty`;
-  if (reason.length > REASON_MAX) return `${path}.reason is longer than ${REASON_MAX} characters`;
-  if (!fitted.challenge.endsWith("?")) return `${path}.challenge must be a question ending with "?"`;
+  const reason = fitText(row.reason, REASON_MAX, "statement");
+  if (reason.problem) return `${path}.reason ${reason.problem}`;
+  if (!reason.text) return `${path}.reason is empty`;
+  const challenge = fitText(row.challenge, CHALLENGE_MAX, "question");
+  if (challenge.problem) return `${path}.challenge ${challenge.problem}`;
+  if (!challenge.text.endsWith("?")) return `${path}.challenge must be a question ending with "?"`;
   const own = new Set([...allowed, row.low, row.base, row.high]);
-  for (const field of ["reason", "challenge"] as const) {
-    const n = inventedNumber(fitted[field], own);
+  for (const [field, fitted] of [["reason", reason], ["challenge", challenge]] as const) {
+    const n = inventedNumber(fitted.text, own);
     if (n !== null) return `${path}.${field} has the number ${n}, which is not in the input`;
   }
   return null;
 }
 
-/** The reason and challenge as the founder sees them: whole sentences only. */
-function rowTexts(row: RowValues): { reason: string; challenge: string; reasonCut: boolean } {
-  const reason = wholeSentences(row.reason, REASON_MAX);
-  const challenge = wholeSentences(row.challenge, CHALLENGE_MAX, "?");
-  return { reason: reason.text, challenge: challenge.text, reasonCut: reason.cut };
-}
-
 export function agentRow(key: AssumptionKey, row: RowValues, revision: number, rejections: Assumption["rejections"]): Assumption {
   const meta = ASSUMPTION_META[key];
-  const texts = rowTexts(row);
   return {
     key,
     label: meta.label,
@@ -181,8 +224,8 @@ export function agentRow(key: AssumptionKey, row: RowValues, revision: number, r
     low: row.low,
     base: row.base,
     high: row.high,
-    reason: plainText(texts.reason),
-    challenge: plainText(texts.challenge),
+    reason: fitText(row.reason, REASON_MAX, "statement").text,
+    challenge: fitText(row.challenge, CHALLENGE_MAX, "question").text,
     status: "pending",
     origin: "agent",
     revision,

@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { ActivityCandidate, NaceGroup } from "@/lib/types";
 import { type AttemptRecord, type StepContext, inventedNumber, numberSet, promptText, runChecked } from "../attempts";
 import type { ChatMessage } from "../llm";
-import { NUMBER_RULE, plainText, wholeSentences } from "./shared";
+import { NUMBER_RULE, WORDS_ASK, fitText } from "./shared";
 
 const PICK_REASON_MAX = 200;
 
@@ -35,7 +35,7 @@ export function classifyMessages(description: string, shortlist: NaceGroup[]): C
         ...shortlist.map((g) => `- ${g.code} ${g.display} ${g.label}`),
         "",
         "Pick exactly 3 different codes from this list, the best buyer group first.",
-        "For each, write a reason of one sentence (10 to 200 characters) that says why firms in that group would buy the product.",
+        `For each, write a reason: one sentence of at most ${WORDS_ASK} words that says why firms in that group would buy the product.`,
         NUMBER_RULE,
       ].join("\n"),
     },
@@ -75,10 +75,9 @@ export async function classify(
         if (!byCode.has(p.code)) return `picks.${i}.code ${p.code} is not in the shortlist`;
         if (seen.has(p.code)) return `picks.${i}.code ${p.code} is picked twice`;
         seen.add(p.code);
-        const reason = wholeSentences(p.reason, PICK_REASON_MAX);
-        if (reason.cut) return `picks.${i}.reason was cut at ${PICK_REASON_MAX} characters`;
-        const len = reason.text.length;
-        if (len < 10 || len > PICK_REASON_MAX) return `picks.${i}.reason must be 10 to 200 characters`;
+        const reason = fitText(p.reason, PICK_REASON_MAX, "statement");
+        if (reason.problem) return `picks.${i}.reason ${reason.problem}`;
+        if (reason.text.length < 10) return `picks.${i}.reason must be 10 to 200 characters`;
         const n = inventedNumber(reason.text, allowed);
         if (n !== null) return `picks.${i}.reason has the number ${n}, which is not in the input`;
       }
@@ -91,7 +90,7 @@ export async function classify(
     candidates: value.picks.map((p, i) => ({
       ...byCode.get(p.code)!,
       rank: (i + 1) as 1 | 2 | 3,
-      reason: plainText(wholeSentences(p.reason, PICK_REASON_MAX).text),
+      reason: fitText(p.reason, PICK_REASON_MAX, "statement").text,
     })),
     origin: "agent",
     records,

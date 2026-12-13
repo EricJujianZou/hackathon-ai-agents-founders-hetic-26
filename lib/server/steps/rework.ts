@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Assumption, Counts } from "@/lib/types";
 import { type AttemptRecord, type StepContext, numberSet, promptText, runChecked } from "../attempts";
 import type { ChatMessage } from "../llm";
-import { KEY_RULES, NUMBER_RULE, PERCENT_RULE, agentRow, checkRow, countsBlock, describeRow, rowFields } from "./shared";
+import { KEY_RULES, NUMBER_RULE, PERCENT_RULE, WORDS_ASK, agentRow, checkRow, countsBlock, describeRow, rowFields } from "./shared";
 
 export const REWORK_FAILED_TEXT = "The agent could not rework this row. Edit it yourself or approve it.";
 
@@ -39,8 +39,8 @@ export function reworkMessages(description: string, counts: Counts, row: Assumpt
         ...reasons,
         "",
         "Give new low, base and high values (low <= base <= high) that answer the latest reason, and change at least one of them.",
-        "- reason: one short sentence of at most 200 characters that says what you changed and why.",
-        '- challenge: one short question of at most 200 characters the founder should check before approving the new values, ending with "?".',
+        `- reason: one short sentence of at most ${WORDS_ASK} words that says why the new values fit the founder's reason. Do not list the old or new values; the page shows them next to the reason.`,
+        `- challenge: one short question of at most ${WORDS_ASK} words the founder should check before approving the new values, ending with "?".`,
         NUMBER_RULE,
       ].join("\n"),
     },
