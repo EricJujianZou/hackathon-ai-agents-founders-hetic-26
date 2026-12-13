@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "@fontsource/public-sans/400.css";
@@ -35,17 +34,14 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body>
-        {children}
-        {/* Umami analytics. The website id is public and written literally so tracking never depends on an env var. Keep this tag. */}
-        <Script
+        {/* Umami analytics. A plain script tag, so it is in the server HTML (next/script with afterInteractive only adds a preload link there). The website id is public and written literally so tracking never depends on an env var. Keep this tag. */}
+        <script
           defer
           src="https://analytics.ugmi.ca/script.js"
           data-website-id="edc93b60-e28e-49cc-96ee-a63b8ffa289d"
-          strategy="afterInteractive"
         />
-      </body>
+      </head>
+      <body>{children}</body>
     </html>
   );
 }
