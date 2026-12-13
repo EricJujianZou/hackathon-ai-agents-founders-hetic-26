@@ -76,13 +76,6 @@ export function ActivityPick({
           Which activity are your buyers in?
         </h1>
 
-        {keyword && !classifying && (
-          <p className={`message ${styles.fallback}`} data-testid="keyword-fallback">
-            <Info size={16} aria-hidden="true" />
-            <span>The model did not answer, so these groups are matched by keyword.</span>
-          </p>
-        )}
-
         <div className={styles.rows} role="radiogroup" aria-labelledby="pick-title">
           {classifying
             ? [0, 1, 2].map((i) => <CandidatePlaceholder key={i} />)
@@ -98,6 +91,14 @@ export function ActivityPick({
                 />
               ))}
         </div>
+
+        {/* DESIGN.md Error states: the fallback line sits under the rows it explains. */}
+        {keyword && !classifying && (
+          <p className={`message ${styles.fallback}`} data-testid="keyword-fallback">
+            <Info size={16} aria-hidden="true" />
+            <span>The model did not answer, so these groups are matched by keyword.</span>
+          </p>
+        )}
 
         <div className={styles.search}>
           <label className={styles.label} htmlFor="nace-search">
