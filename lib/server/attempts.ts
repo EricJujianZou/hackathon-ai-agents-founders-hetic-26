@@ -60,6 +60,20 @@ function stripFences(text: string): string {
   return m ? m[1] : t;
 }
 
+// A cut answer goes back to the model on the retry only when it still parses.
+// Measured on 2026-12-13 against qwen3:4b on the CPU with the drill: when the
+// retry got the drill's half answer as its own turn, it wrote the price row with
+// "high": -1 in 2 of 4 drafts, and in the integrator's demo run all 3 attempts
+// failed, which left Review with empty rows.
+function isJson(content: string): boolean {
+  try {
+    JSON.parse(stripFences(content));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Parses and validates one answer. Returns the value or a message that starts with
 // "schema:" (bad JSON or wrong shape) or "check:" (a semantic rule failed).
 export function validate<T>(
@@ -93,13 +107,15 @@ export async function runChecked<T>(opts: {
   const sleep = ctx.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const format = jsonSchema(opts.schema);
   const records: AttemptRecord[] = [];
-  let previous: { answer: string; error: string } | null = null;
+  // answer is null when the failed answer was not JSON at all (cut, or the drill's
+  // half); the retry then gets the error without the broken text.
+  let previous: { answer: string | null; error: string } | null = null;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     ctx.onAttempt?.(attempt);
     const messages = [...opts.messages];
     if (previous) {
-      messages.push({ role: "assistant", content: previous.answer || "(no answer)" });
+      if (previous.answer !== null) messages.push({ role: "assistant", content: previous.answer });
       messages.push({
         role: "user",
         content: `Your answer failed this check: ${previous.error}\nReturn the whole answer again as JSON that matches the schema, with that problem fixed.`,
@@ -138,7 +154,7 @@ export async function runChecked<T>(opts: {
       records.push(record);
       ctx.onRecord?.(record);
       if ("value" in outcome && error === null) return { value: outcome.value, records };
-      previous = { answer: content, error: error ?? "unknown" };
+      previous = { answer: isJson(content) ? content : null, error: error ?? "unknown" };
     } catch (err) {
       const e = err instanceof ModelError ? err : null;
       const record: AttemptRecord = {

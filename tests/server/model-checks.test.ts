@@ -41,6 +41,15 @@ const draftWith = (change: (d: typeof VALID_DRAFT) => void) => {
 
 const draftInput = { description: SAMPLE.description, counts: DEMO_COUNTS, drill: false };
 
+function parses(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 describe("validate", () => {
   const schema = z.strictObject({ n: z.number() });
   it("passes a valid answer, also inside a code fence", () => {
@@ -105,7 +114,13 @@ describe("draft step", () => {
       const last = m.requests[1].messages.at(-1)!;
       expect(last.role).toBe("user");
       expect(last.content).toContain(`Your answer failed this check: ${m.records[0].error}`);
-      expect(m.requests[1].messages.at(-2)).toEqual({ role: "assistant", content: answer });
+      if (!parses(answer)) {
+        // An answer that is not JSON goes back as the error only, without the broken text.
+        expect(m.requests[1].messages).toHaveLength(m.requests[0].messages.length + 1);
+        expect(m.requests[1].messages.some((x) => x.role === "assistant")).toBe(false);
+      } else {
+        expect(m.requests[1].messages.at(-2)).toEqual({ role: "assistant", content: answer });
+      }
       expect(out.origin).toBe("agent");
     });
   }
@@ -138,9 +153,12 @@ describe("draft step", () => {
     expect(m.records[0]).toMatchObject({ attempt: 1, ok: false, drill: true });
     expect(m.records[0].error).toMatch(/^drill: answer cut in half before the check; schema: /);
     expect(m.records[1]).toMatchObject({ attempt: 2, ok: true, drill: false, error: null });
-    // The model sees the cut answer it "gave" and the error.
-    const cut = m.requests[1].messages.at(-2)!.content;
-    expect(cut.length).toBe(Math.floor(JSON.stringify(VALID_DRAFT).length / 2));
+    // The retry gets the drill error but not the cut half: given back as its own
+    // turn, the half answer made the real model write a price high of -1.
+    expect(m.requests[1].messages.some((x) => x.role === "assistant")).toBe(false);
+    const last = m.requests[1].messages.at(-1)!;
+    expect(last.role).toBe("user");
+    expect(last.content).toContain(`Your answer failed this check: ${m.records[0].error}`);
     expect(out.origin).toBe("agent");
     expect(out.assumptions[0].base).toBe(35);
   });
