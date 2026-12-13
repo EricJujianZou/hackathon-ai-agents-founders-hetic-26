@@ -1,6 +1,6 @@
 // Model text fields the Ollama grammar closed at maxLength keep only whole sentences.
 import { describe, expect, it } from "vitest";
-import { checkRow, wholeSentences } from "@/lib/server/steps/shared";
+import { checkRow, wholeSentences, withoutStrayQuote } from "@/lib/server/steps/shared";
 
 describe("wholeSentences", () => {
   it("only trims a string under the limit", () => {
@@ -39,5 +39,28 @@ describe("checkRow with a cut reason", () => {
   it("passes a cut reason that still has a whole sentence", () => {
     const reason = ("The description states 49 EUR per firm per month. " + "z".repeat(240)).slice(0, 240);
     expect(checkRow({ ...row, reason }, "price_per_month", new Set([49]), "r")).toBeNull();
+  });
+});
+
+describe("stray closing quote", () => {
+  it("drops an unmatched quote after the question mark", () => {
+    expect(withoutStrayQuote('Are architects 37% of the 71.1 group?"')).toBe("Are architects 37% of the 71.1 group?");
+    expect(withoutStrayQuote("Is the price right?”")).toBe("Is the price right?");
+  });
+
+  it("keeps a quoted phrase", () => {
+    expect(withoutStrayQuote('Do firms call it "timesheets"')).toBe('Do firms call it "timesheets"');
+    expect(withoutStrayQuote("Is it “project tracking”")).toBe("Is it “project tracking”");
+  });
+
+  it("passes the question check with the stray quote the model wrote in the demo run", () => {
+    const answer = {
+      low: 10,
+      base: 37,
+      high: 50,
+      reason: "Adjusted base to 37% to reflect the architects' share of 71.1.",
+      challenge: 'Are architects specifically represented as 37% within the 71.1 group?"',
+    };
+    expect(checkRow(answer, "segment_share", new Set([10, 37, 50, 71.1]), "r")).toBeNull();
   });
 });

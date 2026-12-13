@@ -73,7 +73,7 @@ export const CHALLENGE_MAX = 240;
  * trimmed.
  */
 export function wholeSentences(text: string, max: number, ends = ".!?"): { text: string; cut: boolean } {
-  const t = text.trim();
+  const t = withoutStrayQuote(text.trim());
   if (text.length < max) return { text: t, cut: false };
   for (let i = t.length - 1; i > 0; i--) {
     if (ends.includes(t[i]) && (i === t.length - 1 || /\s/.test(t[i + 1]))) {
@@ -81,6 +81,24 @@ export function wholeSentences(text: string, max: number, ends = ".!?"): { text:
     }
   }
   return { text: t, cut: true };
+}
+
+/**
+ * The CPU model sometimes closes a JSON string with an extra quote after the
+ * end mark ("...within the 71.1 group?\""), which failed the question check in
+ * the integrator's demo run and rework measurement. A closing quote at the end
+ * with no opening quote to match is dropped; a quoted phrase stays as it is.
+ */
+export function withoutStrayQuote(text: string): string {
+  let t = text;
+  for (;;) {
+    const last = t[t.length - 1];
+    const stray =
+      (last === '"' && (t.match(/"/g) ?? []).length % 2 === 1) ||
+      (last === "”" && !t.includes("“"));
+    if (!stray) return t;
+    t = t.slice(0, -1).trimEnd();
+  }
 }
 
 /**
