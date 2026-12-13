@@ -5,7 +5,7 @@
 import { Check, CircleX, Copy, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { formatCompact, formatCount, formatDuration, formatEURCompact } from "@/lib/client/format";
+import { formatCompact, formatCount, formatDuration, formatEURCompact, withoutDashes } from "@/lib/client/format";
 import { track } from "@/lib/client/track";
 import type { Run } from "@/lib/types";
 import styles from "./SlideResult.module.css";
@@ -125,9 +125,9 @@ export function SlideResult({ run, repoUrl }: { run: Run; repoUrl: string | null
               {result.questions.map((q, i) => (
                 <li key={i} className={styles.question} data-testid="investor-question" data-target={q.target}>
                   <span className={styles.questionText}>
-                    {i === highlighted ? <mark className="highlight">{q.question}</mark> : q.question}
+                    {i === highlighted ? <mark className="highlight">{withoutDashes(q.question)}</mark> : withoutDashes(q.question)}
                   </span>
-                  <span className={styles.why}>{q.why}</span>
+                  <span className={styles.why}>{withoutDashes(q.why)}</span>
                 </li>
               ))}
             </ol>

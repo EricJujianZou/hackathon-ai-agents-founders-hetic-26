@@ -33,6 +33,22 @@ export function formatAssumption(unit: AssumptionUnit, n: number): string {
   return unit === "percent" ? `${whole.format(n)}%` : `${whole.format(n)} EUR`;
 }
 
+/**
+ * Model text with no en or em dashes, because the UI copy bans them.
+ * "firms with 10–19 employees" -> "firms with 10 to 19 employees",
+ * "price–value ratio" -> "price-value ratio",
+ * "the price — not the count" -> "the price, not the count".
+ */
+export function withoutDashes(text: string): string {
+  return text
+    .replace(/(\d)\s*[‒–—―]+\s*(?=\d)/g, "$1 to ")
+    .replace(/(\p{L})[‒–—―](?=\p{L})/gu, "$1-")
+    .replace(/\s*,?\s*[‒–—―]+\s*/g, ", ")
+    .replace(/,\s*([.,;:!?)])/g, "$1")
+    .replace(/^\s*,\s*/, "")
+    .replace(/\s*,\s*$/, "");
+}
+
 /** 72 -> "72 s", 414 -> "6 min 54 s" */
 export function formatDuration(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));

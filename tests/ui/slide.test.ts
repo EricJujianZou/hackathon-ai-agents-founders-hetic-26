@@ -31,6 +31,26 @@ const doneRun: Run = fullRun({
 });
 
 describe("Slide screen", () => {
+  it("shows model questions with no en or em dashes", async () => {
+    const result = doneRun.result!;
+    const dashed: Run = fullRun({
+      ...doneRun,
+      result: {
+        ...result,
+        questions: result.questions.map((q, i) =>
+          i === 2 ? { ...q, question: "How many firms with 10–19 employees track time — or none?", why: "Bands 2–9 are withheld." } : q,
+        ),
+      },
+    });
+    mockFetch((method, path) => (method === "GET" && path === "/api/runs/dashed" ? { status: 200, body: dashed } : undefined));
+    render(createElement(RunView, { id: "dashed", repoUrl: null }));
+
+    const questions = await screen.findAllByTestId("investor-question");
+    expect(questions[2].textContent).toContain("firms with 10 to 19 employees track time, or none?");
+    expect(questions[2].textContent).toContain("Bands 2 to 9 are withheld.");
+    expect(document.body.textContent).not.toMatch(/[–—]/);
+  });
+
   it("shows the figures first, three questions, stats, copy and the repo link", async () => {
     mockFetch((method, path) => (method === "GET" && path === "/api/runs/done" ? { status: 200, body: doneRun } : undefined));
     const user = userEvent.setup();

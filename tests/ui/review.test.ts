@@ -158,6 +158,35 @@ describe("Review screen", () => {
     expect(await screen.findByTestId("slide-tam")).toBeTruthy();
   });
 
+  it("shows a row with no model values as empty, with no sentence and Edit marked", async () => {
+    const empty = withRows(getRun200, {
+      price_per_month: { origin: "none", low: null, base: null, high: null, reason: null, challenge: null },
+    });
+    mockFetch((method) => (method === "GET" ? { status: 200, body: empty } : undefined));
+    render(createElement(RunView, { id: ID, repoUrl: null }));
+
+    const row = await screen.findByTestId("assumption-price_per_month");
+    expect(row.textContent).not.toMatch(/model gave no values|Enter them/);
+    expect(row.textContent).not.toContain("EUR");
+    expect(row.querySelectorAll("p.message")).toHaveLength(0);
+    expect((within(row).getByTestId("approve") as HTMLButtonElement).disabled).toBe(true);
+    expect((within(row).getByTestId("reject") as HTMLButtonElement).disabled).toBe(true);
+    const edit = within(row).getByTestId("edit") as HTMLButtonElement;
+    expect(edit.disabled).toBe(false);
+    expect(edit.className).toMatch(/wanted/);
+    // A row with values keeps the plain Edit button.
+    expect(within(screen.getByTestId("assumption-segment_share")).getByTestId("edit").className).not.toMatch(/wanted/);
+  });
+
+  it("keeps Export outside the assumption panel so it can stick on phones", async () => {
+    mockFetch((method) => (method === "GET" ? { status: 200, body: getRun200 } : undefined));
+    render(createElement(RunView, { id: ID, repoUrl: null }));
+
+    const exportButton = await screen.findByTestId("export-button");
+    expect(exportButton.closest("section")).toBeNull();
+    expect((exportButton as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("lists the rows still waiting when export answers 409", async () => {
     const approved = fullRun({
       ...withRows(getRun200, {

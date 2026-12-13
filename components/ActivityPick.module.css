@@ -56,9 +56,28 @@
   padding-left: 2.25rem;
 }
 
+/* Confirm stays in reach: when the rows run past the first screen, the bar
+   sticks above the status line until the page reaches its own place. */
 .actions {
+  position: sticky;
+  bottom: calc(var(--status-height) + env(safe-area-inset-bottom));
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-4);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+  background: var(--ground);
+}
+
+/* Covers the strip the idle status line leaves under the bar. */
+.actions::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: calc(var(--status-height) + env(safe-area-inset-bottom));
+  background: var(--ground);
+  pointer-events: none;
 }

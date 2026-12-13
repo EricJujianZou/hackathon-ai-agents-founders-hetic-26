@@ -54,14 +54,9 @@
 
 .reason,
 .challenge,
-.trail,
-.line {
+.trail {
   padding-left: calc(16px + var(--s-2));
   max-width: 62ch;
-}
-
-.line {
-  padding-left: 0;
 }
 
 .reason {
@@ -149,6 +144,12 @@
   flex-wrap: wrap;
   gap: var(--s-2);
   margin-top: var(--s-1);
+}
+
+/* A row with no values: Edit is the one way forward, so it gets the ink
+   border the other buttons only get on hover. */
+.wanted {
+  border-color: var(--ink);
 }
 
 .form {

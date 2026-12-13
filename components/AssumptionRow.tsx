@@ -3,9 +3,9 @@
 // values, the agent's reason and challenge as plain text, then approve, edit
 // or reject. A rejected row shows its own moving bar while the agent reworks
 // it; the other rows stay usable.
-import { Check, Circle, CircleHelp, CircleX, Info, Pencil, X } from "lucide-react";
+import { Check, Circle, CircleHelp, CircleX, Pencil, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { formatAssumption } from "@/lib/client/format";
+import { formatAssumption, withoutDashes } from "@/lib/client/format";
 import type { Assumption, AssumptionAction } from "@/lib/types";
 import styles from "./AssumptionRow.module.css";
 
@@ -109,19 +109,12 @@ export function AssumptionRow({
         </p>
       )}
 
-      {a.origin === "none" && (
-        <p className={`message ${styles.line}`}>
-          <Info size={16} aria-hidden="true" />
-          <span>The model gave no values for this row. Enter them with Edit.</span>
-        </p>
-      )}
-
-      {a.reason && <p className={styles.reason}>{a.reason}</p>}
+      {a.reason && <p className={styles.reason}>{withoutDashes(a.reason)}</p>}
 
       {a.challenge && (
         <p className={styles.challenge}>
           <CircleHelp size={16} aria-hidden="true" />
-          <span>{a.challenge}</span>
+          <span>{withoutDashes(a.challenge)}</span>
         </p>
       )}
 
@@ -155,7 +148,13 @@ export function AssumptionRow({
               Approve
             </button>
           )}
-          <button type="button" className="btn" data-testid="edit" disabled={disabled} onClick={openEdit}>
+          <button
+            type="button"
+            className={a.base === null ? `btn ${styles.wanted}` : "btn"}
+            data-testid="edit"
+            disabled={disabled}
+            onClick={openEdit}
+          >
             <Pencil size={16} aria-hidden="true" />
             Edit
           </button>

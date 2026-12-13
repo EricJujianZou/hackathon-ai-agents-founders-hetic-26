@@ -1,6 +1,7 @@
 "use client";
 // One activity group as a radio row: the mono code, the official label (never
 // truncated) and, for the agent's picks, its one-sentence reason as plain text.
+import { withoutDashes } from "@/lib/client/format";
 import type { NaceGroup } from "@/lib/types";
 import styles from "./CandidateRow.module.css";
 
@@ -32,7 +33,7 @@ export function CandidateRow({
       <span className={styles.code}>{group.display}</span>
       <span className={styles.text}>
         <span className={styles.label}>{group.label}</span>
-        {reason && <span className={styles.reason}>{reason}</span>}
+        {reason && <span className={styles.reason}>{withoutDashes(reason)}</span>}
       </span>
     </label>
   );
