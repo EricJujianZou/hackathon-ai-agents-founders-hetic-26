@@ -61,6 +61,7 @@ describe("POST /api/runs/:id/finalize", () => {
     expect(md).toContain("878,560");
     expect(md).toContain("43,928");
     expect(md).toContain("Eurostat sbs_sc_ovw");
+    expect(md).toContain("The assumption that moves SOM most: share of SAM won in 3 years");
     expect(md).toContain("Which channel gets you in front of small architecture practices");
     // The questions prompt names the widest bar.
     const prompt = model.requests.find((r) => r.schemaName === "investor_questions")!.messages.map((m) => m.content).join("\n");

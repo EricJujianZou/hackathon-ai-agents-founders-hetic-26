@@ -71,26 +71,43 @@ const STOP = new Set([
   "activities", "activity", "other", "related", "except", "n.e.c", "and", "the",
 ]);
 
-function stems(text: string): Set<string> {
-  const out = new Set<string>();
+// Each 5-letter stem with the full words it came from.
+function stems(text: string): Map<string, string[]> {
+  const out = new Map<string, string[]>();
   for (const w of words(text)) {
     const word = w.replace(/\./g, "");
     if (word.length < 4 || STOP.has(word) || /^\d/.test(word)) continue;
-    out.add(word.slice(0, STEM_LENGTH));
+    const stem = word.slice(0, STEM_LENGTH);
+    out.set(stem, [...(out.get(stem) ?? []), word]);
   }
   return out;
 }
 
-let stemIndex: { stems: Map<string, Set<string>>; df: Map<string, number> } | null = null;
+// Two words with the same stem match when their shared start covers at least 70
+// percent of the shorter word. "architecture" matches "architectural" and "bakeries"
+// matches "bakery", but "architecture" does not match "archives".
+const MATCH_SHARE = 0.7;
+
+function sharedStart(x: string, y: string): number {
+  let i = 0;
+  while (i < x.length && i < y.length && x[i] === y[i]) i++;
+  return i;
+}
+
+function wordsMatch(a: string[], b: string[]): boolean {
+  return a.some((x) => b.some((y) => sharedStart(x, y) >= MATCH_SHARE * Math.min(x.length, y.length)));
+}
+
+let stemIndex: { stems: Map<string, Map<string, string[]>>; df: Map<string, number> } | null = null;
 
 function index() {
   if (!stemIndex) {
-    const byCode = new Map<string, Set<string>>();
+    const byCode = new Map<string, Map<string, string[]>>();
     const df = new Map<string, number>();
     for (const g of allGroups()) {
       const s = stems(g.label);
       byCode.set(g.code, s);
-      for (const stem of s) df.set(stem, (df.get(stem) ?? 0) + 1);
+      for (const stem of s.keys()) df.set(stem, (df.get(stem) ?? 0) + 1);
     }
     stemIndex = { stems: byCode, df };
   }
@@ -102,7 +119,8 @@ export interface Shortlist {
   matched: number;     // how many of them matched the description by keyword
 }
 
-// Scores each group by the 5-letter stems its label shares with the description.
+// Scores each group by the 5-letter stems its label shares with the description,
+// where the full words also match (see wordsMatch).
 // A stem found in few labels counts more than one found in many. The matches come
 // best first, ties in code order. When fewer than 20 match, the list is filled with
 // the other groups of the best match's division ("71"), then of its section ("M"),
@@ -116,8 +134,9 @@ export function shortlistDetail(description: string): Shortlist {
   for (const g of allGroups()) {
     const labelStems = byCode.get(g.code)!;
     let score = 0;
-    for (const s of wanted) {
-      if (labelStems.has(s)) score += Math.log(1 + total / (df.get(s) ?? 1));
+    for (const [s, descWords] of wanted) {
+      const labelWords = labelStems.get(s);
+      if (labelWords && wordsMatch(descWords, labelWords)) score += Math.log(1 + total / (df.get(s) ?? 1));
     }
     if (score > 0) scored.push({ group: g, score });
   }

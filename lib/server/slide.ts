@@ -73,7 +73,7 @@ export function slideMarkdown(input: {
   if (widest) {
     lines.push("");
     lines.push(
-      `The assumption that moves SOM most: ${widest.label.toLowerCase()} (SOM ${formatInt(widest.somAtLow)} to ${formatInt(widest.somAtHigh)} EUR with the others at base).`,
+      `The assumption that moves SOM most: ${widest.label[0].toLowerCase()}${widest.label.slice(1)} (SOM ${formatInt(widest.somAtLow)} to ${formatInt(widest.somAtHigh)} EUR with the others at base).`,
     );
   }
   lines.push("");
