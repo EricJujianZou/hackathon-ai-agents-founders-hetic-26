@@ -54,7 +54,8 @@ export async function classify(
   }
   const codes = shortlist.map((g) => g.code) as [string, ...string[]];
   const schema = z.strictObject({
-    picks: z.array(z.strictObject({ code: z.enum(codes), reason: z.string() })).length(3),
+    // maxLength caps the string in Ollama's grammar (see rowFields in shared.ts).
+    picks: z.array(z.strictObject({ code: z.enum(codes), reason: z.string().max(200) })).length(3),
   });
   const messages = classifyMessages(input.description, shortlist);
   const allowed = numberSet(promptText(messages));

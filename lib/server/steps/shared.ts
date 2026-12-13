@@ -56,12 +56,20 @@ export function describeRow(a: Assumption): string {
   return `${a.key} (${a.label}): ${values}${a.reason ? `. Reason: ${a.reason}` : ""}`;
 }
 
+// Text limits also go into the JSON schema as maxLength. Ollama turns the
+// schema into a grammar, so a runaway string on the CPU model is closed at the
+// limit instead of running into num_predict and leaving broken JSON (seen in
+// the integrator's first demo run: draft attempt 2 stopped at 600 tokens inside
+// a string). Groq's strict mode does not take maxLength; llm.ts strips it.
+export const REASON_MAX = 240;
+export const CHALLENGE_MAX = 240;
+
 export const rowFields = {
   low: z.number(),
   base: z.number(),
   high: z.number(),
-  reason: z.string(),
-  challenge: z.string(),
+  reason: z.string().max(REASON_MAX),
+  challenge: z.string().max(CHALLENGE_MAX),
 };
 
 export interface RowValues {
@@ -84,7 +92,7 @@ export function checkRow(row: RowValues, key: AssumptionKey, allowed: Set<number
   }
   const reason = row.reason.trim();
   if (!reason) return `${path}.reason is empty`;
-  if (reason.length > 240) return `${path}.reason is longer than 240 characters`;
+  if (reason.length > REASON_MAX) return `${path}.reason is longer than ${REASON_MAX} characters`;
   if (!row.challenge.trim().endsWith("?")) return `${path}.challenge must be a question ending with "?"`;
   const own = new Set([...allowed, row.low, row.base, row.high]);
   for (const field of ["reason", "challenge"] as const) {

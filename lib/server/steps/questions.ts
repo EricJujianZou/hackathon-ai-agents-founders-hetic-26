@@ -59,7 +59,8 @@ export async function questions(
 ): Promise<QuestionsResult> {
   const schema = z.strictObject({
     questions: z
-      .array(z.strictObject({ question: z.string(), target: z.enum(TARGETS), why: z.string() }))
+      // maxLength caps the strings in Ollama's grammar (see rowFields in shared.ts).
+      .array(z.strictObject({ question: z.string().max(300), target: z.enum(TARGETS), why: z.string().max(300) }))
       .length(3),
   });
   const messages = questionsMessages(input.counts, input.assumptions, input.market);
