@@ -1,0 +1,118 @@
+// The 246 three-digit NACE groups of the Eurostat dataset, the founder's search at
+// gate 1, and the keyword shortlist that step 1 gives the model.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { NaceGroup } from "@/lib/types";
+
+export const SHORTLIST_SIZE = 20;
+export const STEM_LENGTH = 5;
+
+let cache: { groups: NaceGroup[]; byCode: Map<string, NaceGroup> } | null = null;
+
+function load() {
+  if (!cache) {
+    const file = join(process.cwd(), "data", "eurostat", "nace-groups.json");
+    const groups = JSON.parse(readFileSync(file, "utf8")) as NaceGroup[];
+    cache = { groups, byCode: new Map(groups.map((g) => [g.code, g])) };
+  }
+  return cache;
+}
+
+export function allGroups(): NaceGroup[] {
+  return load().groups;
+}
+
+export function findGroup(code: string): NaceGroup | undefined {
+  return load().byCode.get(code);
+}
+
+// "71.1" for "M711".
+export function displayCode(code: string): string {
+  return `${code.slice(1, 3)}.${code.slice(3)}`;
+}
+
+function words(text: string): string[] {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .split(/[^a-z0-9.]+/)
+    .filter(Boolean);
+}
+
+// Search by code ("M711", "71.1", "711") or by label words: every word of the query
+// must start a word of the label. Results stay in code order.
+export function searchGroups(q: string): NaceGroup[] {
+  const query = q.trim().toLowerCase();
+  const groups = allGroups();
+  if (!query) return groups;
+  const terms = words(query);
+  return groups.filter((g) => {
+    const code = g.code.toLowerCase();
+    if (code.startsWith(query) || g.display.startsWith(query) || code.slice(1).startsWith(query)) {
+      return true;
+    }
+    const labelWords = words(g.label);
+    return terms.length > 0 && terms.every((t) => labelWords.some((w) => w.startsWith(t)));
+  });
+}
+
+// Words that say nothing about the buyer's activity.
+const STOP = new Set([
+  "about", "after", "again", "against", "also", "and", "based", "being", "between", "business",
+  "businesses", "can", "client", "clients", "company", "companies", "customer", "customers", "each",
+  "every", "firm", "firms", "for", "from", "have", "help", "helps", "into", "like", "lets", "make",
+  "makes", "many", "month", "monthly", "more", "most", "need", "needs", "other", "over", "partner",
+  "partners", "per", "plan", "platform", "price", "pricing", "product", "same", "see", "sees",
+  "small", "medium", "large", "software", "solution", "some", "such", "team", "teams", "than",
+  "that", "their", "them", "then", "there", "these", "they", "this", "those", "through", "tool",
+  "tools", "under", "user", "users", "using", "very", "want", "where", "which", "while", "will",
+  "with", "without", "year", "yearly", "your", "eur", "euro", "euros", "app", "apps", "online",
+  "activities", "activity", "other", "related", "except", "n.e.c", "and", "the",
+]);
+
+function stems(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const w of words(text)) {
+    const word = w.replace(/\./g, "");
+    if (word.length < 4 || STOP.has(word) || /^\d/.test(word)) continue;
+    out.add(word.slice(0, STEM_LENGTH));
+  }
+  return out;
+}
+
+let stemIndex: { stems: Map<string, Set<string>>; df: Map<string, number> } | null = null;
+
+function index() {
+  if (!stemIndex) {
+    const byCode = new Map<string, Set<string>>();
+    const df = new Map<string, number>();
+    for (const g of allGroups()) {
+      const s = stems(g.label);
+      byCode.set(g.code, s);
+      for (const stem of s) df.set(stem, (df.get(stem) ?? 0) + 1);
+    }
+    stemIndex = { stems: byCode, df };
+  }
+  return stemIndex;
+}
+
+// Scores each group by the 5-letter stems its label shares with the description.
+// A stem found in few labels counts more than one found in many.
+// Returns at most 20 groups with a score above 0, best first, ties in code order.
+export function shortlist(description: string): NaceGroup[] {
+  const { stems: byCode, df } = index();
+  const total = allGroups().length;
+  const wanted = stems(description);
+  const scored: Array<{ group: NaceGroup; score: number }> = [];
+  for (const g of allGroups()) {
+    const labelStems = byCode.get(g.code)!;
+    let score = 0;
+    for (const s of wanted) {
+      if (labelStems.has(s)) score += Math.log(1 + total / (df.get(s) ?? 1));
+    }
+    if (score > 0) scored.push({ group: g, score });
+  }
+  scored.sort((a, b) => b.score - a.score || a.group.code.localeCompare(b.group.code));
+  return scored.slice(0, SHORTLIST_SIZE).map((s) => s.group);
+}

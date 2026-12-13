@@ -1,0 +1,1232 @@
+[
+ {
+  "code": "B051",
+  "display": "05.1",
+  "label": "Mining of hard coal"
+ },
+ {
+  "code": "B052",
+  "display": "05.2",
+  "label": "Mining of lignite"
+ },
+ {
+  "code": "B061",
+  "display": "06.1",
+  "label": "Extraction of crude petroleum"
+ },
+ {
+  "code": "B062",
+  "display": "06.2",
+  "label": "Extraction of natural gas"
+ },
+ {
+  "code": "B071",
+  "display": "07.1",
+  "label": "Mining of iron ores"
+ },
+ {
+  "code": "B072",
+  "display": "07.2",
+  "label": "Mining of non-ferrous metal ores"
+ },
+ {
+  "code": "B081",
+  "display": "08.1",
+  "label": "Quarrying of stone, sand and clay"
+ },
+ {
+  "code": "B089",
+  "display": "08.9",
+  "label": "Mining and quarrying n.e.c."
+ },
+ {
+  "code": "B091",
+  "display": "09.1",
+  "label": "Support activities for petroleum and natural gas extraction"
+ },
+ {
+  "code": "B099",
+  "display": "09.9",
+  "label": "Support activities for other mining and quarrying"
+ },
+ {
+  "code": "C101",
+  "display": "10.1",
+  "label": "Processing and preserving of meat and production of meat products"
+ },
+ {
+  "code": "C102",
+  "display": "10.2",
+  "label": "Processing and preserving of fish, crustaceans and molluscs"
+ },
+ {
+  "code": "C103",
+  "display": "10.3",
+  "label": "Processing and preserving of fruit and vegetables"
+ },
+ {
+  "code": "C104",
+  "display": "10.4",
+  "label": "Manufacture of vegetable and animal oils and fats"
+ },
+ {
+  "code": "C105",
+  "display": "10.5",
+  "label": "Manufacture of dairy products"
+ },
+ {
+  "code": "C106",
+  "display": "10.6",
+  "label": "Manufacture of grain mill products, starches and starch products"
+ },
+ {
+  "code": "C107",
+  "display": "10.7",
+  "label": "Manufacture of bakery and farinaceous products"
+ },
+ {
+  "code": "C108",
+  "display": "10.8",
+  "label": "Manufacture of other food products"
+ },
+ {
+  "code": "C109",
+  "display": "10.9",
+  "label": "Manufacture of prepared animal feeds"
+ },
+ {
+  "code": "C110",
+  "display": "11.0",
+  "label": "Manufacture of beverages"
+ },
+ {
+  "code": "C120",
+  "display": "12.0",
+  "label": "Manufacture of tobacco products"
+ },
+ {
+  "code": "C131",
+  "display": "13.1",
+  "label": "Preparation and spinning of textile fibres"
+ },
+ {
+  "code": "C132",
+  "display": "13.2",
+  "label": "Weaving of textiles"
+ },
+ {
+  "code": "C133",
+  "display": "13.3",
+  "label": "Finishing of textiles"
+ },
+ {
+  "code": "C139",
+  "display": "13.9",
+  "label": "Manufacture of other textiles"
+ },
+ {
+  "code": "C141",
+  "display": "14.1",
+  "label": "Manufacture of wearing apparel, except fur apparel"
+ },
+ {
+  "code": "C142",
+  "display": "14.2",
+  "label": "Manufacture of articles of fur"
+ },
+ {
+  "code": "C143",
+  "display": "14.3",
+  "label": "Manufacture of knitted and crocheted apparel"
+ },
+ {
+  "code": "C151",
+  "display": "15.1",
+  "label": "Tanning and dressing of leather; manufacture of luggage, handbags, saddlery and harness; dressing and dyeing of fur"
+ },
+ {
+  "code": "C152",
+  "display": "15.2",
+  "label": "Manufacture of footwear"
+ },
+ {
+  "code": "C161",
+  "display": "16.1",
+  "label": "Sawmilling and planing of wood"
+ },
+ {
+  "code": "C162",
+  "display": "16.2",
+  "label": "Manufacture of products of wood, cork, straw and plaiting materials"
+ },
+ {
+  "code": "C171",
+  "display": "17.1",
+  "label": "Manufacture of pulp, paper and paperboard"
+ },
+ {
+  "code": "C172",
+  "display": "17.2",
+  "label": "Manufacture of articles of paper and paperboard"
+ },
+ {
+  "code": "C181",
+  "display": "18.1",
+  "label": "Printing and service activities related to printing"
+ },
+ {
+  "code": "C182",
+  "display": "18.2",
+  "label": "Reproduction of recorded media"
+ },
+ {
+  "code": "C191",
+  "display": "19.1",
+  "label": "Manufacture of coke oven products"
+ },
+ {
+  "code": "C192",
+  "display": "19.2",
+  "label": "Manufacture of refined petroleum products"
+ },
+ {
+  "code": "C201",
+  "display": "20.1",
+  "label": "Manufacture of basic chemicals, fertilisers and nitrogen compounds, plastics and synthetic rubber in primary forms"
+ },
+ {
+  "code": "C202",
+  "display": "20.2",
+  "label": "Manufacture of pesticides and other agrochemical products"
+ },
+ {
+  "code": "C203",
+  "display": "20.3",
+  "label": "Manufacture of paints, varnishes and similar coatings, printing ink and mastics"
+ },
+ {
+  "code": "C204",
+  "display": "20.4",
+  "label": "Manufacture of soap and detergents, cleaning and polishing preparations, perfumes and toilet preparations"
+ },
+ {
+  "code": "C205",
+  "display": "20.5",
+  "label": "Manufacture of other chemical products"
+ },
+ {
+  "code": "C206",
+  "display": "20.6",
+  "label": "Manufacture of man-made fibres"
+ },
+ {
+  "code": "C211",
+  "display": "21.1",
+  "label": "Manufacture of basic pharmaceutical products"
+ },
+ {
+  "code": "C212",
+  "display": "21.2",
+  "label": "Manufacture of pharmaceutical preparations"
+ },
+ {
+  "code": "C221",
+  "display": "22.1",
+  "label": "Manufacture of rubber products"
+ },
+ {
+  "code": "C222",
+  "display": "22.2",
+  "label": "Manufacture of plastics products"
+ },
+ {
+  "code": "C231",
+  "display": "23.1",
+  "label": "Manufacture of glass and glass products"
+ },
+ {
+  "code": "C232",
+  "display": "23.2",
+  "label": "Manufacture of refractory products"
+ },
+ {
+  "code": "C233",
+  "display": "23.3",
+  "label": "Manufacture of clay building materials"
+ },
+ {
+  "code": "C234",
+  "display": "23.4",
+  "label": "Manufacture of other porcelain and ceramic products"
+ },
+ {
+  "code": "C235",
+  "display": "23.5",
+  "label": "Manufacture of cement, lime and plaster"
+ },
+ {
+  "code": "C236",
+  "display": "23.6",
+  "label": "Manufacture of articles of concrete, cement and plaster"
+ },
+ {
+  "code": "C237",
+  "display": "23.7",
+  "label": "Cutting, shaping and finishing of stone"
+ },
+ {
+  "code": "C239",
+  "display": "23.9",
+  "label": "Manufacture of abrasive products and non-metallic mineral products n.e.c."
+ },
+ {
+  "code": "C241",
+  "display": "24.1",
+  "label": "Manufacture of basic iron and steel and of ferro-alloys"
+ },
+ {
+  "code": "C242",
+  "display": "24.2",
+  "label": "Manufacture of tubes, pipes, hollow profiles and related fittings, of steel"
+ },
+ {
+  "code": "C243",
+  "display": "24.3",
+  "label": "Manufacture of other products of first processing of steel"
+ },
+ {
+  "code": "C244",
+  "display": "24.4",
+  "label": "Manufacture of basic precious and other non-ferrous metals"
+ },
+ {
+  "code": "C245",
+  "display": "24.5",
+  "label": "Casting of metals"
+ },
+ {
+  "code": "C251",
+  "display": "25.1",
+  "label": "Manufacture of structural metal products"
+ },
+ {
+  "code": "C252",
+  "display": "25.2",
+  "label": "Manufacture of tanks, reservoirs and containers of metal"
+ },
+ {
+  "code": "C253",
+  "display": "25.3",
+  "label": "Manufacture of steam generators, except central heating hot water boilers"
+ },
+ {
+  "code": "C254",
+  "display": "25.4",
+  "label": "Manufacture of weapons and ammunition"
+ },
+ {
+  "code": "C255",
+  "display": "25.5",
+  "label": "Forging, pressing, stamping and roll-forming of metal; powder metallurgy"
+ },
+ {
+  "code": "C256",
+  "display": "25.6",
+  "label": "Treatment and coating of metals; machining"
+ },
+ {
+  "code": "C257",
+  "display": "25.7",
+  "label": "Manufacture of cutlery, tools and general hardware"
+ },
+ {
+  "code": "C259",
+  "display": "25.9",
+  "label": "Manufacture of other fabricated metal products"
+ },
+ {
+  "code": "C261",
+  "display": "26.1",
+  "label": "Manufacture of electronic components and boards"
+ },
+ {
+  "code": "C262",
+  "display": "26.2",
+  "label": "Manufacture of computers and peripheral equipment"
+ },
+ {
+  "code": "C263",
+  "display": "26.3",
+  "label": "Manufacture of communication equipment"
+ },
+ {
+  "code": "C264",
+  "display": "26.4",
+  "label": "Manufacture of consumer electronics"
+ },
+ {
+  "code": "C265",
+  "display": "26.5",
+  "label": "Manufacture of instruments and appliances for measuring, testing and navigation; watches and clocks"
+ },
+ {
+  "code": "C266",
+  "display": "26.6",
+  "label": "Manufacture of irradiation, electromedical and electrotherapeutic equipment"
+ },
+ {
+  "code": "C267",
+  "display": "26.7",
+  "label": "Manufacture of optical instruments and photographic equipment"
+ },
+ {
+  "code": "C268",
+  "display": "26.8",
+  "label": "Manufacture of magnetic and optical media"
+ },
+ {
+  "code": "C271",
+  "display": "27.1",
+  "label": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus"
+ },
+ {
+  "code": "C272",
+  "display": "27.2",
+  "label": "Manufacture of batteries and accumulators"
+ },
+ {
+  "code": "C273",
+  "display": "27.3",
+  "label": "Manufacture of wiring and wiring devices"
+ },
+ {
+  "code": "C274",
+  "display": "27.4",
+  "label": "Manufacture of electric lighting equipment"
+ },
+ {
+  "code": "C275",
+  "display": "27.5",
+  "label": "Manufacture of domestic appliances"
+ },
+ {
+  "code": "C279",
+  "display": "27.9",
+  "label": "Manufacture of other electrical equipment"
+ },
+ {
+  "code": "C281",
+  "display": "28.1",
+  "label": "Manufacture of general-purpose machinery"
+ },
+ {
+  "code": "C282",
+  "display": "28.2",
+  "label": "Manufacture of other general-purpose machinery"
+ },
+ {
+  "code": "C283",
+  "display": "28.3",
+  "label": "Manufacture of agricultural and forestry machinery"
+ },
+ {
+  "code": "C284",
+  "display": "28.4",
+  "label": "Manufacture of metal forming machinery and machine tools"
+ },
+ {
+  "code": "C289",
+  "display": "28.9",
+  "label": "Manufacture of other special-purpose machinery"
+ },
+ {
+  "code": "C291",
+  "display": "29.1",
+  "label": "Manufacture of motor vehicles"
+ },
+ {
+  "code": "C292",
+  "display": "29.2",
+  "label": "Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers"
+ },
+ {
+  "code": "C293",
+  "display": "29.3",
+  "label": "Manufacture of parts and accessories for motor vehicles"
+ },
+ {
+  "code": "C301",
+  "display": "30.1",
+  "label": "Building of ships and boats"
+ },
+ {
+  "code": "C302",
+  "display": "30.2",
+  "label": "Manufacture of railway locomotives and rolling stock"
+ },
+ {
+  "code": "C303",
+  "display": "30.3",
+  "label": "Manufacture of air and spacecraft and related machinery"
+ },
+ {
+  "code": "C304",
+  "display": "30.4",
+  "label": "Manufacture of military fighting vehicles"
+ },
+ {
+  "code": "C309",
+  "display": "30.9",
+  "label": "Manufacture of transport equipment n.e.c."
+ },
+ {
+  "code": "C310",
+  "display": "31.0",
+  "label": "Manufacture of furniture"
+ },
+ {
+  "code": "C321",
+  "display": "32.1",
+  "label": "Manufacture of jewellery, bijouterie and related articles"
+ },
+ {
+  "code": "C322",
+  "display": "32.2",
+  "label": "Manufacture of musical instruments"
+ },
+ {
+  "code": "C323",
+  "display": "32.3",
+  "label": "Manufacture of sports goods"
+ },
+ {
+  "code": "C324",
+  "display": "32.4",
+  "label": "Manufacture of games and toys"
+ },
+ {
+  "code": "C325",
+  "display": "32.5",
+  "label": "Manufacture of medical and dental instruments and supplies"
+ },
+ {
+  "code": "C329",
+  "display": "32.9",
+  "label": "Manufacturing n.e.c."
+ },
+ {
+  "code": "C331",
+  "display": "33.1",
+  "label": "Repair of fabricated metal products, machinery and equipment"
+ },
+ {
+  "code": "C332",
+  "display": "33.2",
+  "label": "Installation of industrial machinery and equipment"
+ },
+ {
+  "code": "D351",
+  "display": "35.1",
+  "label": "Electric power generation, transmission and distribution"
+ },
+ {
+  "code": "D352",
+  "display": "35.2",
+  "label": "Manufacture of gas; distribution of gaseous fuels through mains"
+ },
+ {
+  "code": "D353",
+  "display": "35.3",
+  "label": "Steam and air conditioning supply"
+ },
+ {
+  "code": "E360",
+  "display": "36.0",
+  "label": "Water collection, treatment and supply"
+ },
+ {
+  "code": "E370",
+  "display": "37.0",
+  "label": "Sewerage"
+ },
+ {
+  "code": "E381",
+  "display": "38.1",
+  "label": "Waste collection"
+ },
+ {
+  "code": "E382",
+  "display": "38.2",
+  "label": "Waste treatment and disposal"
+ },
+ {
+  "code": "E383",
+  "display": "38.3",
+  "label": "Materials recovery"
+ },
+ {
+  "code": "E390",
+  "display": "39.0",
+  "label": "Remediation activities and other waste management services"
+ },
+ {
+  "code": "F411",
+  "display": "41.1",
+  "label": "Development of building projects"
+ },
+ {
+  "code": "F412",
+  "display": "41.2",
+  "label": "Construction of residential and non-residential buildings"
+ },
+ {
+  "code": "F421",
+  "display": "42.1",
+  "label": "Construction of roads and railways"
+ },
+ {
+  "code": "F422",
+  "display": "42.2",
+  "label": "Construction of utility projects"
+ },
+ {
+  "code": "F429",
+  "display": "42.9",
+  "label": "Construction of other civil engineering projects"
+ },
+ {
+  "code": "F431",
+  "display": "43.1",
+  "label": "Demolition and site preparation"
+ },
+ {
+  "code": "F432",
+  "display": "43.2",
+  "label": "Electrical, plumbing and other construction installation activities"
+ },
+ {
+  "code": "F433",
+  "display": "43.3",
+  "label": "Building completion and finishing"
+ },
+ {
+  "code": "F439",
+  "display": "43.9",
+  "label": "Other specialised construction activities"
+ },
+ {
+  "code": "G451",
+  "display": "45.1",
+  "label": "Sale of motor vehicles"
+ },
+ {
+  "code": "G452",
+  "display": "45.2",
+  "label": "Maintenance and repair of motor vehicles"
+ },
+ {
+  "code": "G453",
+  "display": "45.3",
+  "label": "Sale of motor vehicle parts and accessories"
+ },
+ {
+  "code": "G454",
+  "display": "45.4",
+  "label": "Sale, maintenance and repair of motorcycles and related parts and accessories"
+ },
+ {
+  "code": "G461",
+  "display": "46.1",
+  "label": "Wholesale on a fee or contract basis"
+ },
+ {
+  "code": "G462",
+  "display": "46.2",
+  "label": "Wholesale of agricultural raw materials and live animals"
+ },
+ {
+  "code": "G463",
+  "display": "46.3",
+  "label": "Wholesale of food, beverages and tobacco"
+ },
+ {
+  "code": "G464",
+  "display": "46.4",
+  "label": "Wholesale of household goods"
+ },
+ {
+  "code": "G465",
+  "display": "46.5",
+  "label": "Wholesale of information and communication equipment"
+ },
+ {
+  "code": "G466",
+  "display": "46.6",
+  "label": "Wholesale of other machinery, equipment and supplies"
+ },
+ {
+  "code": "G467",
+  "display": "46.7",
+  "label": "Other specialised wholesale"
+ },
+ {
+  "code": "G469",
+  "display": "46.9",
+  "label": "Non-specialised wholesale trade"
+ },
+ {
+  "code": "G471",
+  "display": "47.1",
+  "label": "Retail sale in non-specialised stores"
+ },
+ {
+  "code": "G472",
+  "display": "47.2",
+  "label": "Retail sale of food, beverages and tobacco in specialised stores"
+ },
+ {
+  "code": "G473",
+  "display": "47.3",
+  "label": "Retail sale of automotive fuel in specialised stores"
+ },
+ {
+  "code": "G474",
+  "display": "47.4",
+  "label": "Retail sale of information and communication equipment in specialised stores"
+ },
+ {
+  "code": "G475",
+  "display": "47.5",
+  "label": "Retail sale of other household equipment in specialised stores"
+ },
+ {
+  "code": "G476",
+  "display": "47.6",
+  "label": "Retail sale of cultural and recreation goods in specialised stores"
+ },
+ {
+  "code": "G477",
+  "display": "47.7",
+  "label": "Retail sale of other goods in specialised stores"
+ },
+ {
+  "code": "G478",
+  "display": "47.8",
+  "label": "Retail sale via stalls and markets"
+ },
+ {
+  "code": "G479",
+  "display": "47.9",
+  "label": "Retail trade not in stores, stalls or markets"
+ },
+ {
+  "code": "H491",
+  "display": "49.1",
+  "label": "Passenger rail transport, interurban"
+ },
+ {
+  "code": "H492",
+  "display": "49.2",
+  "label": "Freight rail transport"
+ },
+ {
+  "code": "H493",
+  "display": "49.3",
+  "label": "Other passenger land transport"
+ },
+ {
+  "code": "H494",
+  "display": "49.4",
+  "label": "Freight transport by road and removal services"
+ },
+ {
+  "code": "H495",
+  "display": "49.5",
+  "label": "Transport via pipeline"
+ },
+ {
+  "code": "H501",
+  "display": "50.1",
+  "label": "Sea and coastal passenger water transport"
+ },
+ {
+  "code": "H502",
+  "display": "50.2",
+  "label": "Sea and coastal freight water transport"
+ },
+ {
+  "code": "H503",
+  "display": "50.3",
+  "label": "Inland passenger water transport"
+ },
+ {
+  "code": "H504",
+  "display": "50.4",
+  "label": "Inland freight water transport"
+ },
+ {
+  "code": "H511",
+  "display": "51.1",
+  "label": "Passenger air transport"
+ },
+ {
+  "code": "H512",
+  "display": "51.2",
+  "label": "Freight air transport and space transport"
+ },
+ {
+  "code": "H521",
+  "display": "52.1",
+  "label": "Warehousing and storage"
+ },
+ {
+  "code": "H522",
+  "display": "52.2",
+  "label": "Support activities for transportation"
+ },
+ {
+  "code": "H531",
+  "display": "53.1",
+  "label": "Postal activities under universal service obligation"
+ },
+ {
+  "code": "H532",
+  "display": "53.2",
+  "label": "Other postal and courier activities"
+ },
+ {
+  "code": "I551",
+  "display": "55.1",
+  "label": "Hotels and similar accommodation"
+ },
+ {
+  "code": "I552",
+  "display": "55.2",
+  "label": "Holiday and other short-stay accommodation"
+ },
+ {
+  "code": "I553",
+  "display": "55.3",
+  "label": "Camping grounds, recreational vehicle parks and trailer parks"
+ },
+ {
+  "code": "I559",
+  "display": "55.9",
+  "label": "Other accommodation"
+ },
+ {
+  "code": "I561",
+  "display": "56.1",
+  "label": "Restaurants and mobile food service activities"
+ },
+ {
+  "code": "I562",
+  "display": "56.2",
+  "label": "Event catering and other food service activities"
+ },
+ {
+  "code": "I563",
+  "display": "56.3",
+  "label": "Beverage serving activities"
+ },
+ {
+  "code": "J581",
+  "display": "58.1",
+  "label": "Publishing of books, periodicals and other publishing activities"
+ },
+ {
+  "code": "J582",
+  "display": "58.2",
+  "label": "Software publishing"
+ },
+ {
+  "code": "J591",
+  "display": "59.1",
+  "label": "Motion picture, video and television programme activities"
+ },
+ {
+  "code": "J592",
+  "display": "59.2",
+  "label": "Sound recording and music publishing activities"
+ },
+ {
+  "code": "J601",
+  "display": "60.1",
+  "label": "Radio broadcasting"
+ },
+ {
+  "code": "J602",
+  "display": "60.2",
+  "label": "Television programming and broadcasting activities"
+ },
+ {
+  "code": "J611",
+  "display": "61.1",
+  "label": "Wired telecommunications activities"
+ },
+ {
+  "code": "J612",
+  "display": "61.2",
+  "label": "Wireless telecommunications activities"
+ },
+ {
+  "code": "J613",
+  "display": "61.3",
+  "label": "Satellite telecommunications activities"
+ },
+ {
+  "code": "J619",
+  "display": "61.9",
+  "label": "Other telecommunications activities"
+ },
+ {
+  "code": "J620",
+  "display": "62.0",
+  "label": "Computer programming, consultancy and related activities"
+ },
+ {
+  "code": "J631",
+  "display": "63.1",
+  "label": "Data processing, hosting and related activities; web portals"
+ },
+ {
+  "code": "J639",
+  "display": "63.9",
+  "label": "Other information service activities"
+ },
+ {
+  "code": "K641",
+  "display": "64.1",
+  "label": "Monetary intermediation"
+ },
+ {
+  "code": "K642",
+  "display": "64.2",
+  "label": "Activities of holding companies"
+ },
+ {
+  "code": "K643",
+  "display": "64.3",
+  "label": "Trusts, funds and similar financial entities"
+ },
+ {
+  "code": "K649",
+  "display": "64.9",
+  "label": "Other financial service activities, except insurance and pension funding"
+ },
+ {
+  "code": "K651",
+  "display": "65.1",
+  "label": "Insurance"
+ },
+ {
+  "code": "K652",
+  "display": "65.2",
+  "label": "Reinsurance"
+ },
+ {
+  "code": "K653",
+  "display": "65.3",
+  "label": "Pension funding"
+ },
+ {
+  "code": "L681",
+  "display": "68.1",
+  "label": "Buying and selling of own real estate"
+ },
+ {
+  "code": "L682",
+  "display": "68.2",
+  "label": "Renting and operating of own or leased real estate"
+ },
+ {
+  "code": "L683",
+  "display": "68.3",
+  "label": "Real estate activities on a fee or contract basis"
+ },
+ {
+  "code": "M691",
+  "display": "69.1",
+  "label": "Legal activities"
+ },
+ {
+  "code": "M692",
+  "display": "69.2",
+  "label": "Accounting, bookkeeping and auditing activities; tax consultancy"
+ },
+ {
+  "code": "M701",
+  "display": "70.1",
+  "label": "Activities of head offices"
+ },
+ {
+  "code": "M702",
+  "display": "70.2",
+  "label": "Management consultancy activities"
+ },
+ {
+  "code": "M711",
+  "display": "71.1",
+  "label": "Architectural and engineering activities and related technical consultancy"
+ },
+ {
+  "code": "M712",
+  "display": "71.2",
+  "label": "Technical testing and analysis"
+ },
+ {
+  "code": "M721",
+  "display": "72.1",
+  "label": "Research and experimental development on natural sciences and engineering"
+ },
+ {
+  "code": "M722",
+  "display": "72.2",
+  "label": "Research and experimental development on social sciences and humanities"
+ },
+ {
+  "code": "M731",
+  "display": "73.1",
+  "label": "Advertising"
+ },
+ {
+  "code": "M732",
+  "display": "73.2",
+  "label": "Market research and public opinion polling"
+ },
+ {
+  "code": "M741",
+  "display": "74.1",
+  "label": "Specialised design activities"
+ },
+ {
+  "code": "M742",
+  "display": "74.2",
+  "label": "Photographic activities"
+ },
+ {
+  "code": "M743",
+  "display": "74.3",
+  "label": "Translation and interpretation activities"
+ },
+ {
+  "code": "M749",
+  "display": "74.9",
+  "label": "Other professional, scientific and technical activities n.e.c."
+ },
+ {
+  "code": "M750",
+  "display": "75.0",
+  "label": "Veterinary activities"
+ },
+ {
+  "code": "N771",
+  "display": "77.1",
+  "label": "Renting and leasing of motor vehicles"
+ },
+ {
+  "code": "N772",
+  "display": "77.2",
+  "label": "Renting and leasing of personal and household goods"
+ },
+ {
+  "code": "N773",
+  "display": "77.3",
+  "label": "Renting and leasing of other machinery, equipment and tangible goods"
+ },
+ {
+  "code": "N774",
+  "display": "77.4",
+  "label": "Leasing of intellectual property and similar products, except copyrighted works"
+ },
+ {
+  "code": "N781",
+  "display": "78.1",
+  "label": "Activities of employment placement agencies"
+ },
+ {
+  "code": "N782",
+  "display": "78.2",
+  "label": "Temporary employment agency activities"
+ },
+ {
+  "code": "N783",
+  "display": "78.3",
+  "label": "Other human resources provision"
+ },
+ {
+  "code": "N791",
+  "display": "79.1",
+  "label": "Travel agency and tour operator activities"
+ },
+ {
+  "code": "N799",
+  "display": "79.9",
+  "label": "Other reservation service and related activities"
+ },
+ {
+  "code": "N801",
+  "display": "80.1",
+  "label": "Private security activities"
+ },
+ {
+  "code": "N802",
+  "display": "80.2",
+  "label": "Security systems service activities"
+ },
+ {
+  "code": "N803",
+  "display": "80.3",
+  "label": "Investigation activities"
+ },
+ {
+  "code": "N811",
+  "display": "81.1",
+  "label": "Combined facilities support activities"
+ },
+ {
+  "code": "N812",
+  "display": "81.2",
+  "label": "Cleaning activities"
+ },
+ {
+  "code": "N813",
+  "display": "81.3",
+  "label": "Landscape service activities"
+ },
+ {
+  "code": "N821",
+  "display": "82.1",
+  "label": "Office administrative and support activities"
+ },
+ {
+  "code": "N822",
+  "display": "82.2",
+  "label": "Activities of call centres"
+ },
+ {
+  "code": "N823",
+  "display": "82.3",
+  "label": "Organisation of conventions and trade shows"
+ },
+ {
+  "code": "N829",
+  "display": "82.9",
+  "label": "Business support service activities n.e.c."
+ },
+ {
+  "code": "P851",
+  "display": "85.1",
+  "label": "Pre-primary education"
+ },
+ {
+  "code": "P852",
+  "display": "85.2",
+  "label": "Primary education"
+ },
+ {
+  "code": "P853",
+  "display": "85.3",
+  "label": "Secondary education"
+ },
+ {
+  "code": "P854",
+  "display": "85.4",
+  "label": "Higher education"
+ },
+ {
+  "code": "P855",
+  "display": "85.5",
+  "label": "Other education"
+ },
+ {
+  "code": "P856",
+  "display": "85.6",
+  "label": "Educational support activities"
+ },
+ {
+  "code": "Q861",
+  "display": "86.1",
+  "label": "Hospital activities"
+ },
+ {
+  "code": "Q862",
+  "display": "86.2",
+  "label": "Medical and dental practice activities"
+ },
+ {
+  "code": "Q869",
+  "display": "86.9",
+  "label": "Other human health activities"
+ },
+ {
+  "code": "Q871",
+  "display": "87.1",
+  "label": "Residential nursing care activities"
+ },
+ {
+  "code": "Q872",
+  "display": "87.2",
+  "label": "Residential care activities for mental retardation, mental health and substance abuse"
+ },
+ {
+  "code": "Q873",
+  "display": "87.3",
+  "label": "Residential care activities for the elderly and disabled"
+ },
+ {
+  "code": "Q879",
+  "display": "87.9",
+  "label": "Other residential care activities"
+ },
+ {
+  "code": "Q881",
+  "display": "88.1",
+  "label": "Social work activities without accommodation for the elderly and disabled"
+ },
+ {
+  "code": "Q889",
+  "display": "88.9",
+  "label": "Other social work activities without accommodation"
+ },
+ {
+  "code": "R900",
+  "display": "90.0",
+  "label": "Creative, arts and entertainment activities"
+ },
+ {
+  "code": "R910",
+  "display": "91.0",
+  "label": "Libraries, archives, museums and other cultural activities"
+ },
+ {
+  "code": "R920",
+  "display": "92.0",
+  "label": "Gambling and betting activities"
+ },
+ {
+  "code": "R931",
+  "display": "93.1",
+  "label": "Sports activities"
+ },
+ {
+  "code": "R932",
+  "display": "93.2",
+  "label": "Amusement and recreation activities"
+ },
+ {
+  "code": "S951",
+  "display": "95.1",
+  "label": "Repair of computers and communication equipment"
+ },
+ {
+  "code": "S952",
+  "display": "95.2",
+  "label": "Repair of personal and household goods"
+ },
+ {
+  "code": "S960",
+  "display": "96.0",
+  "label": "Other personal service activities"
+ }
+]
